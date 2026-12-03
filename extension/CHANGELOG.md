@@ -2,11 +2,15 @@
 
 Notable changes to Apus affinis. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.6.0 - 2026-12-03
 
 **Added**
 
 - The repositories you open are added to the apus library, the one in the apus window, so they show up there without adding them by hand. Needs apus 2.4 or later (older versions are left alone). Turn it off with `apus.addToLibrary`.
+
+**Changed**
+
+- The extension now lives in the [apus repository](https://github.com/miguelacaceresrios/Apus/tree/master/extension), next to apus itself. Issues and releases are there too.
 
 ## 0.5.1 - 2026-09-18
 
