@@ -102,6 +102,7 @@ USO
   apus guard --pr                     (en GitHub Actions) revisa el PR y comenta
   apus aerodramus                     abre Aerodramus: los hallazgos de apus-guard
                                       de esta máquina, para revisarlos
+  apus library [add|remove|scan]      los proyectos de la biblioteca ('apus library -h')
   apus install                        instala apus para tu usuario: accesos,
                                       menú Inicio y PATH (en Linux, ~/.local/bin)
   apus uninstall                      lo desinstala
@@ -178,6 +179,8 @@ func run(args []string) int {
 			return cmdGuard(args[1:])
 		case "aerodramus":
 			return cmdAerodramus(args[1:])
+		case "library", "biblioteca":
+			return cmdLibrary(args[1:])
 		case "install":
 			return cmdInstall(args[1:])
 		case "uninstall":
@@ -317,7 +320,13 @@ func run(args []string) int {
 		},
 	}
 
-	return finish(flow.Push(repo, message))
+	res, err := flow.Push(repo, message)
+	if err == nil && res != nil && res.Pushed && !dryRun {
+		// Lo que subís queda en la biblioteca, también desde la terminal y desde la
+		// extensión. Si no se puede anotar, la subida ya salió bien igual.
+		MarkSent(repo.Path)
+	}
+	return finish(res, err)
 }
 
 // flightJSON es la línea que imprime `apus --json` al terminar. Los campos se

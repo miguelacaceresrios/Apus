@@ -38,6 +38,7 @@ var appIcon []byte
 type uiServer struct {
 	app      string // "apus" o "aerodramus": los mensajes y el nombre de la cookie
 	page     []byte
+	pages    map[string][]byte // otras páginas de la misma ventana, por ruta
 	favicon  []byte
 	bases    []string
 	token    string
@@ -156,6 +157,7 @@ func cmdUI(args []string) int {
 		mux.HandleFunc("/api/token", srv.guard(srv.apiToken))
 		mux.HandleFunc("/api/workflow", srv.guard(srv.apiWorkflow))
 		mux.HandleFunc("/api/aerodramus", srv.guard(srv.apiAerodramus))
+		srv.libraryRoutes(mux)
 	})
 }
 
@@ -226,16 +228,21 @@ func (s *uiServer) index(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "sin permiso", http.StatusForbidden)
 		return
 	}
+	page := s.page
 	if r.URL.Path != "/" {
-		http.NotFound(w, r)
-		return
+		p, ok := s.pages[r.URL.Path]
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		page = p
 	}
 	if r.URL.Query().Get("t") == s.token {
 		http.SetCookie(w, &http.Cookie{
 			Name: s.cookie, Value: s.token, Path: "/",
 			HttpOnly: true, SameSite: http.SameSiteStrictMode,
 		})
-		http.Redirect(w, r, "/", http.StatusFound)
+		http.Redirect(w, r, r.URL.Path, http.StatusFound)
 		return
 	}
 	if !s.allowed(r) {
@@ -244,7 +251,7 @@ func (s *uiServer) index(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	w.Write(s.page)
+	w.Write(page)
 }
 
 // icon no pide el token: es una imagen pública, y el navegador la pide también
@@ -351,6 +358,10 @@ func (s *uiServer) apiSend(w http.ResponseWriter, r *http.Request) {
 	}
 	dir := strings.TrimSpace(req.Dir)
 	res, err := Send(dir, req.URL)
+	if err == nil {
+		// Lo que subís queda en la biblioteca, sin que tengas que agregarlo.
+		MarkSent(dir)
+	}
 	flight(w, dir, res, err)
 }
 
