@@ -39,6 +39,7 @@ type uiServer struct {
 	app      string // "apus" o "aerodramus": los mensajes y el nombre de la cookie
 	page     []byte
 	pages    map[string][]byte // otras páginas de la misma ventana, por ruta
+	start    string            // dónde abre la ventana; "" es "/"
 	favicon  []byte
 	bases    []string
 	token    string
@@ -71,7 +72,11 @@ func (s *uiServer) serve(port int, portSet, open bool, size string, routes func(
 	addr := ln.Addr().(*net.TCPAddr)
 	s.host = fmt.Sprintf("127.0.0.1:%d", addr.Port)
 	s.cookie = fmt.Sprintf("%s_%d", s.app, addr.Port)
-	url := "http://" + s.host + "/?t=" + s.token
+	start := s.start
+	if start == "" {
+		start = "/"
+	}
+	url := "http://" + s.host + start + "?t=" + s.token
 
 	okMsg(fmt.Sprintf("%s escuchando en http://%s", s.app, s.host))
 	if len(s.bases) > 0 {
@@ -149,7 +154,10 @@ func cmdUI(args []string) int {
 
 	srv := newUIServer("apus", uiHTML, uiIcon, autoQuit)
 	srv.bases = bases
-	return srv.serve(port, portSet, open, "560,620", func(mux *http.ServeMux) {
+	// apus abre en la biblioteca; la página de Subir (/) aparece cuando hace
+	// falta: conectar un proyecto sin remoto, un rechazo de GitHub, un secreto.
+	srv.start = "/biblioteca"
+	return srv.serve(port, portSet, open, "1280,780", func(mux *http.ServeMux) {
 		mux.HandleFunc("/api/pick", srv.guard(srv.apiPick))
 		mux.HandleFunc("/api/inspect", srv.guard(srv.apiInspect))
 		mux.HandleFunc("/api/send", srv.guard(srv.apiSend))
