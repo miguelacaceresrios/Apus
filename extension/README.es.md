@@ -8,9 +8,9 @@
 
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=miguelacaceresr.apus-affinis"><img src="https://img.shields.io/visual-studio-marketplace/v/miguelacaceresr.apus-affinis?label=Marketplace" alt="Marketplace"></a>
-  <a href="https://github.com/miguelacaceresrios/apus-affinis/actions/workflows/ci.yml"><img src="https://github.com/miguelacaceresrios/apus-affinis/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/miguelacaceresrios/apus-affinis/releases/latest"><img src="https://img.shields.io/github/v/release/miguelacaceresrios/apus-affinis" alt="Release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/miguelacaceresrios/apus-affinis" alt="Licencia"></a>
+  <a href="https://github.com/miguelacaceresrios/Apus/actions/workflows/extension.yml"><img src="https://github.com/miguelacaceresrios/Apus/actions/workflows/extension.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/miguelacaceresrios/Apus/releases?q=extension-v&expanded=true"><img src="https://img.shields.io/github/v/release/miguelacaceresrios/Apus?filter=extension-v*&label=release" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/miguelacaceresrios/Apus" alt="Licencia"></a>
 </p>
 
 <p align="center"><a href="README.md">Read in English</a></p>
@@ -25,7 +25,7 @@
 
 ## Instalar
 
-1. Instalá **Apus affinis** desde el [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=miguelacaceresr.apus-affinis), o con `code --install-extension miguelacaceresr.apus-affinis`. Cada versión también está como `.vsix` en [Releases](https://github.com/miguelacaceresrios/apus-affinis/releases/latest).
+1. Instalá **Apus affinis** desde el [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=miguelacaceresr.apus-affinis), o con `code --install-extension miguelacaceresr.apus-affinis`. Cada versión también está como `.vsix` en [Releases](https://github.com/miguelacaceresrios/Apus/releases?q=extension-v&expanded=true).
 2. Conseguí apus: la primera vez, la extensión ofrece **Descargar apus**, que baja el binario justo para tu sistema.
 3. Abrí un repo git y, en la vista Apus, tocá el ojo al lado para vigilarlo.
 

@@ -8,9 +8,9 @@
 
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=miguelacaceresr.apus-affinis"><img src="https://img.shields.io/visual-studio-marketplace/v/miguelacaceresr.apus-affinis?label=Marketplace" alt="Marketplace"></a>
-  <a href="https://github.com/miguelacaceresrios/apus-affinis/actions/workflows/ci.yml"><img src="https://github.com/miguelacaceresrios/apus-affinis/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/miguelacaceresrios/apus-affinis/releases/latest"><img src="https://img.shields.io/github/v/release/miguelacaceresrios/apus-affinis" alt="Release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/miguelacaceresrios/apus-affinis" alt="License"></a>
+  <a href="https://github.com/miguelacaceresrios/Apus/actions/workflows/extension.yml"><img src="https://github.com/miguelacaceresrios/Apus/actions/workflows/extension.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/miguelacaceresrios/Apus/releases?q=extension-v&expanded=true"><img src="https://img.shields.io/github/v/release/miguelacaceresrios/Apus?filter=extension-v*&label=release" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/miguelacaceresrios/Apus" alt="License"></a>
 </p>
 
 <p align="center"><a href="README.es.md">Leer en español</a></p>
@@ -25,7 +25,7 @@
 
 ## Install
 
-1. Install **Apus affinis** from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=miguelacaceresr.apus-affinis), or run `code --install-extension miguelacaceresr.apus-affinis`. Each version is also a `.vsix` in [Releases](https://github.com/miguelacaceresrios/apus-affinis/releases/latest).
+1. Install **Apus affinis** from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=miguelacaceresr.apus-affinis), or run `code --install-extension miguelacaceresr.apus-affinis`. Each version is also a `.vsix` in [Releases](https://github.com/miguelacaceresrios/Apus/releases?q=extension-v&expanded=true).
 2. Get apus: the first time, the extension offers **Download apus**, which gets the right binary for your system.
 3. Open a git repository, and click the eye next to it in the Apus view to watch it.
 

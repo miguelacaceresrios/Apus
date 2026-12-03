@@ -14,12 +14,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/miguelacaceresrios/apus-affinis"
+    "url": "https://github.com/miguelacaceresrios/Apus",
+    "directory": "extension"
   },
   "bugs": {
-    "url": "https://github.com/miguelacaceresrios/apus-affinis/issues"
+    "url": "https://github.com/miguelacaceresrios/Apus/issues"
   },
-  "homepage": "https://github.com/miguelacaceresrios/apus-affinis#readme",
+  "homepage": "https://github.com/miguelacaceresrios/Apus/tree/master/extension#readme",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -565,7 +566,7 @@
     "test:integration": "node scripts/integration.mjs",
     "l10n": "vscode-l10n-dev export --outDir ./l10n ./src",
     "icons": "node scripts/icons.mjs",
-    "vsix": "vsce package --no-dependencies --out apus-affinis.vsix",
+    "vsix": "vsce package --no-dependencies --baseContentUrl https://github.com/miguelacaceresrios/Apus/blob/master/extension --baseImagesUrl https://github.com/miguelacaceresrios/Apus/raw/master/extension --out apus-affinis.vsix",
     "install-ext": "npm run vsix && code --install-extension apus-affinis.vsix --force"
   },
   "devDependencies": {
