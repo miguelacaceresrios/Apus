@@ -41,7 +41,7 @@ Tiene estos cuidados:
 - Recuerda la última carpeta.
 - Se cierra sola cuando cerrás la ventana.
 
-En Windows la ventana es `apusw.exe`, que no abre terminal: ni la suya ni la de cada `git`. Si algo falla antes de abrir, muestra el error en un cuadro de diálogo. La ventana sigue el tema claro u oscuro del sistema.
+En Windows la ventana es nativa ([Wails](https://wails.io) sobre WebView2, que viene con Windows 10 y 11): no depende del navegador, no abre terminal (`apusw.exe`, ni la suya ni la de cada `git`) y, si ya está abierta, abrir apus de nuevo la trae al frente. Los enlaces a GitHub se abren en tu navegador. Con `APUS_BROWSER=1` vuelve a abrirse en el navegador, como en Linux y macOS. Si algo falla antes de abrir, muestra el error en un cuadro de diálogo. La ventana sigue el tema claro u oscuro del sistema.
 
 ## La biblioteca
 
@@ -152,7 +152,7 @@ Cada versión trae los binarios en [Releases](https://github.com/miguelacaceresr
 
 ### Compilar
 
-Hace falta [Go 1.25](https://go.dev/dl/).
+Hace falta [Go 1.26](https://go.dev/dl/).
 
 ```powershell
 git clone https://github.com/miguelacaceresrios/Apus apus
@@ -220,7 +220,7 @@ Los campos se pueden agregar en versiones nuevas, pero no cambiar. Solo el binar
 
 ## Seguridad
 
-La ventana es una página servida por el mismo binario en `127.0.0.1`. Cada vez que arranca genera un token. Solo atiende pedidos que traigan ese token, una cabecera propia y el `Host` exacto. Así, ninguna otra página del navegador, ni un dominio que resuelva a `127.0.0.1`, puede subir nada.
+En Windows, la ventana nativa le habla a apus adentro del mismo proceso: no hay ningún puerto abierto. Igual exige una cabecera propia y rechaza todo pedido que venga de otro origen. En Linux y macOS (y con `--no-open` o `APUS_BROWSER=1`) la ventana es una página servida por el mismo binario en `127.0.0.1`. Cada vez que arranca genera un token. Solo atiende pedidos que traigan ese token, una cabecera propia y el `Host` exacto. Así, ninguna otra página del navegador, ni un dominio que resuelva a `127.0.0.1`, puede subir nada.
 
 ## Desarrollo
 
