@@ -94,6 +94,7 @@ La hora del último push sale del reflog de la rama remota. La extensión no gua
 | `apus.maxFileSize` | `50` | Tamaño máximo, en MB, de un archivo que se puede subir (GitHub rechaza los de más de 100 MB). Solo desde tu configuración de usuario. |
 | `apus.notifications` | `all` | Qué avisar: `all`, `errors` u `off`. |
 | `apus.logSize` | `20` | Cuántos commits automáticos listar. |
+| `apus.addToLibrary` | `true` | Anotar los repos que abrís en la biblioteca de apus (apus 2.4 o más nuevo). Solo desde tu configuración de usuario. |
 | `apus.path` | *(vacío)* | Ruta al binario de apus. Vacío: lo busca en el `PATH`. Solo desde tu configuración de usuario. |
 
 `apus.ignorePatterns` decide **cuándo** subir, no **qué** se sube. Si hay otros cambios, apus hace `add -A` y los patrones ignorados entran igual. Para dejar archivos fuera de git, usá `.gitignore`.

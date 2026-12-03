@@ -57,5 +57,6 @@
   "config.notifications.errors": "Only when something fails.",
   "config.notifications.off": "Never: the status stays in the status bar and the view.",
   "config.logSize": "How many auto-commits to list.",
+  "config.addToLibrary": "Add the repositories you open to the apus library, the one in the apus window (needs apus 2.4 or newer). It only writes on this machine.",
   "config.path": "Path to the apus binary (`apus.exe` on Windows). Empty: search the `PATH`."
 }

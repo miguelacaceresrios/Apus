@@ -536,6 +536,12 @@
           "scope": "resource",
           "markdownDescription": "%config.logSize%"
         },
+        "apus.addToLibrary": {
+          "type": "boolean",
+          "default": true,
+          "scope": "machine",
+          "markdownDescription": "%config.addToLibrary%"
+        },
         "apus.path": {
           "type": "string",
           "default": "",

@@ -1,7 +1,8 @@
 import * as vscode from 'vscode';
 import { ApusBinary } from './apusBinary';
 import { registerCommands } from './commands';
-import { readSafetyConfig } from './config';
+import { addToLibrary, readSafetyConfig } from './config';
+import { catalogRepo } from './core/apus';
 import { AllowList, FolderList, WatchStore } from './core/stores';
 import { getGitApi } from './git/api';
 import { Registry } from './repos/registry';
@@ -46,6 +47,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<TestHa
       safety: readSafetyConfig,
       allowList: new AllowList(context.globalState),
       onHeld: (repo, findings) => notifier.held(repo, findings),
+      // Los repos que abrís quedan en la biblioteca de la ventana de apus.
+      catalog: (fsPath) => {
+        if (!addToLibrary()) {
+          return;
+        }
+        void binary
+          .get(false)
+          .then((b) => (b ? catalogRepo(b, fsPath) : false))
+          .then((ok) => ok && log.debug(`added to the apus library: ${fsPath}`))
+          .catch(() => undefined);
+      },
       confirmHeld,
     },
     new FolderList(context.workspaceState),
