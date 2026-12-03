@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- La extensión de VS Code vuelve a su propio repo, [apus-affinis](https://github.com/miguelacaceresrios/apus-affinis). Se relacionan por `apus --json` y `apus library add`.
 - **La ventana abre en la biblioteca.** La página de Subir aparece solo cuando hace falta: un proyecto sin remoto, un push que GitHub rechaza porque tiene cambios que el proyecto no, o un secreto que encontró apus-guard. Llega con la carpeta puesta y dice por qué; después de una subida limpia vuelve sola. El token de GitHub está en **Menú › Cuenta de GitHub**.
 - **La biblioteca carga mucho más rápido**: con 23 proyectos, de 7 a 9 segundos a 1. Lee cada proyecto con 4 procesos de git en vez de unos 20, y al volver a abrirla muestra al instante lo último que vio mientras lee lo nuevo.
 - **Barra de acciones** en lugar de la lista de atajos: botones para el proyecto elegido, y el principal dice lo que va a pasar (*Subir 3 cambios y 1 commit*, *Conectar a GitHub*, *Ver lo que encontró apus-guard*, *Al día*). Al lado, VS Code, Carpeta, GitHub y Log; los atajos quedan como pista.

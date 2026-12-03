@@ -12,7 +12,7 @@
 
 Corre en Windows, Linux y macOS. Es un solo binario, sin dependencias más allá de `git`.
 
-En este repo también vive [**Apus affinis**](extension/), la extensión de VS Code que usa apus para subir sola cuando dejás de tocar el repo.
+La extensión de VS Code, [**Apus affinis**](https://github.com/miguelacaceresrios/apus-affinis), vive en su propio repo. Usa el apus que tengas instalado: le pide `apus --json` para subir sola cuando dejás de tocar el repo y, desde la 2.4, `apus library add` para que los repos que abrís aparezcan en la biblioteca. Cada uno tiene sus versiones; lo que los une es ese contrato.
 
 ## La ventana
 
@@ -232,7 +232,6 @@ apus/
 ├── ui/aerodramus.html    Aerodramus
 ├── assets/               el logo (apus.svg) y los íconos que salen de él
 ├── docs/                 imágenes del README
-├── extension/            Apus affinis, la extensión de VS Code (TypeScript)
 ├── scripts/
 │   ├── install.ps1       instalador de una línea para Windows
 │   ├── install.sh        instalador de una línea para Linux y macOS
