@@ -36,6 +36,10 @@ echo "probando la implementación: $IMPL"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 export GIT_CONFIG_GLOBAL="$TMP/gitconfig"
+# La biblioteca y el log de apus-guard de la prueba, no los de la máquina: lo
+# que se sube entra solo a la biblioteca.
+export APUS_LIBRARY="$TMP/library.json"
+export APUS_LOG="$TMP/guard-log.json"
 git config --global user.name  "apus test"
 git config --global user.email "test@example.com"
 git config --global init.defaultBranch main
