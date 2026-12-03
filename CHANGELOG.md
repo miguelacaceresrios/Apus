@@ -1,8 +1,8 @@
 # Cambios
 
-## Sin publicar
+## 2.4.0 - 2026-12-03
 
-- **Biblioteca**: tus proyectos como portadas, con su estado leído de git (al día, cambios sin subir, sin remoto, bloqueado por apus-guard), para subir cualquiera con `Enter` sin volver a elegir la carpeta. Lo que subís desde la ventana entra solo. La portada sale del proyecto (`icon.*`, `logo.*`, el ícono de Godot, la primera imagen del README) o la soltás encima. Tres estilos a elegir en Ajustes: Lateral, Centrado y Select. Atajos: `C` abre en VS Code, `L` muestra lo que corrió git, `A` agrega.
+- **Biblioteca**: tus proyectos como portadas, con su estado leído de git (al día, cambios sin subir, sin remoto, bloqueado por apus-guard), para subir cualquiera con `Enter` sin volver a elegir la carpeta. Lo que subís desde la ventana entra solo. La portada sale del proyecto (`icon.*`, `logo.*`, el ícono de Godot, la primera imagen del README) o la soltás encima. Tres estilos, Lateral, Centrado y Select, que se cambian arriba a la derecha. La ventana de Subir tiene pestañas para ir a la biblioteca y volver. Atajos: `C` abre en VS Code, `L` muestra lo que corrió git, `A` agrega.
 - **Buscar repos** en la biblioteca (`B`): elegís una carpeta (arranca en el Escritorio), apus lista los repos que hay debajo, hasta tres niveles, y agregás los que marques.
 - `apus library`: la biblioteca desde la terminal (`add`, `remove`, `scan`, `--json`).
 - Lo que subís con `apus` desde la terminal, y por lo tanto desde la extensión, también entra a la biblioteca.
