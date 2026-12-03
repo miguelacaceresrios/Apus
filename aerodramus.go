@@ -66,11 +66,15 @@ func cmdAerodramus(args []string) int {
 		}
 	}
 	srv := newUIServer("aerodramus", aeroHTML, aeroIcon, autoQuit)
-	return srv.serve(port, portSet, open, "820,780", func(mux *http.ServeMux) {
-		mux.HandleFunc("/api/findings", srv.guard(srv.aeroFindings))
-		mux.HandleFunc("/api/status", srv.guard(srv.aeroStatus))
-		mux.HandleFunc("/api/open", srv.guard(srv.aeroOpen))
-	})
+	srv.title, srv.iconPNG = "Aerodramus", aeroPNG
+	return srv.serve(port, portSet, open, "820,780", srv.aeroRoutes)
+}
+
+// aeroRoutes son las rutas propias de Aerodramus, además de las comunes.
+func (s *uiServer) aeroRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("/api/findings", s.guard(s.aeroFindings))
+	mux.HandleFunc("/api/status", s.guard(s.aeroStatus))
+	mux.HandleFunc("/api/open", s.guard(s.aeroOpen))
 }
 
 // aeroRepo es un repo con sus hallazgos, para la página.

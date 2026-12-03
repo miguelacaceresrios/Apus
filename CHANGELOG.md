@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **Ventana nativa en Windows** ([Wails](https://wails.io) sobre WebView2): sin consola, sin depender de Edge y sin puerto abierto, porque la ventana le habla a apus adentro del proceso. Abrir apus de nuevo trae al frente la ventana que ya está, y los enlaces a GitHub se abren en el navegador. Vale también para Aerodramus. En Linux y macOS sigue la ventana del navegador; `APUS_BROWSER=1` la usa también en Windows. Compilar apus pide Go 1.26.
 - La extensión de VS Code vuelve a su propio repo, [apus-affinis](https://github.com/miguelacaceresrios/apus-affinis). Se relacionan por `apus --json` y `apus library add`.
 - **La ventana abre en la biblioteca.** La página de Subir aparece solo cuando hace falta: un proyecto sin remoto, un push que GitHub rechaza porque tiene cambios que el proyecto no, o un secreto que encontró apus-guard. Llega con la carpeta puesta y dice por qué; después de una subida limpia vuelve sola. El token de GitHub está en **Menú › Cuenta de GitHub**.
 - **La biblioteca carga mucho más rápido**: con 23 proyectos, de 7 a 9 segundos a 1. Lee cada proyecto con 4 procesos de git en vez de unos 20, y al volver a abrirla muestra al instante lo último que vio mientras lee lo nuevo.

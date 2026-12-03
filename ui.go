@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -36,10 +37,15 @@ var appIcon []byte
 // uiServer es una ventana local: una página servida en 127.0.0.1 que solo
 // atiende a sí misma. La usan apus y Aerodramus, cada una con su página.
 type uiServer struct {
-	app      string // "apus" o "aerodramus": los mensajes y el nombre de la cookie
-	page     []byte
-	pages    map[string][]byte // otras páginas de la misma ventana, por ruta
-	start    string            // dónde abre la ventana; "" es "/"
+	app     string // "apus" o "aerodramus": los mensajes y el nombre de la cookie
+	page    []byte
+	pages   map[string][]byte // otras páginas de la misma ventana, por ruta
+	start   string            // dónde abre la ventana; "" es "/"
+	title   string            // el título de la ventana nativa
+	iconPNG []byte            // el ícono de la ventana nativa
+	// native: la ventana es de Wails y le habla a apus sin pasar por la red.
+	// No hay puerto abierto, así que tampoco hace falta el token.
+	native   bool
 	favicon  []byte
 	bases    []string
 	token    string
@@ -60,6 +66,14 @@ func newUIServer(app string, page, favicon []byte, autoQuit bool) *uiServer {
 // serve abre el puerto (o uno libre si está ocupado y no lo pidieron), abre la
 // ventana y atiende hasta que se cierre. routes agrega lo propio de cada app.
 func (s *uiServer) serve(port int, portSet, open bool, size string, routes func(mux *http.ServeMux)) int {
+	// Con ventana y donde se puede, la ventana es nativa (Wails sobre WebView2):
+	// sin consola, sin depender del navegador y sin puerto abierto. Si no, o
+	// con --no-open (para abrirla en un navegador), la de siempre.
+	if open && nativeWindow() {
+		s.native = true
+		s.autoQuit = false // la ventana nativa cierra apus al cerrarse
+		return s.runNative(s.mux(routes), size)
+	}
 	ln, err := net.Listen("tcp", "127.0.0.1:"+strconv.Itoa(port))
 	if err != nil && !portSet {
 		// El puerto de siempre está ocupado (¿otra ventana abierta?): uno libre.
@@ -94,16 +108,55 @@ func (s *uiServer) serve(port int, portSet, open bool, size string, routes func(
 		note(url)
 	}
 
+	if err := http.Serve(ln, s.mux(routes)); err != nil {
+		return dieMsg(codeRepo, "el servidor se cayó: "+firstLine(err.Error()), "")
+	}
+	return codeOK
+}
+
+// apusRoutes son las rutas propias de apus, además de las comunes.
+func (s *uiServer) apusRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("/api/pick", s.guard(s.apiPick))
+	mux.HandleFunc("/api/inspect", s.guard(s.apiInspect))
+	mux.HandleFunc("/api/send", s.guard(s.apiSend))
+	mux.HandleFunc("/api/resolve", s.guard(s.apiResolve))
+	mux.HandleFunc("/api/token", s.guard(s.apiToken))
+	mux.HandleFunc("/api/workflow", s.guard(s.apiWorkflow))
+	mux.HandleFunc("/api/aerodramus", s.guard(s.apiAerodramus))
+	s.libraryRoutes(mux)
+}
+
+// mux arma las rutas de la ventana: las comunes y las propias de cada app.
+func (s *uiServer) mux(routes func(mux *http.ServeMux)) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", s.index)
 	mux.HandleFunc("/favicon.ico", s.icon)
 	mux.HandleFunc("/api/bye", s.bye)
 	mux.HandleFunc("/api/ping", s.guard(s.apiPing))
+	mux.HandleFunc("/api/open-url", s.guard(s.apiOpenURL))
 	routes(mux)
-	if err := http.Serve(ln, mux); err != nil {
-		return dieMsg(codeRepo, "el servidor se cayó: "+firstLine(err.Error()), "")
+	return mux
+}
+
+// apiOpenURL abre un enlace en el navegador de siempre: en la ventana nativa, un
+// enlace a GitHub no tiene que abrirse adentro. Solo http y https.
+func (s *uiServer) apiOpenURL(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		URL string `json:"url"`
 	}
-	return codeOK
+	if !decode(w, r, &req) {
+		return
+	}
+	u, err := url.Parse(req.URL)
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
+		badRequest(w, "solo se abren enlaces http o https")
+		return
+	}
+	if err := openInBrowser(u.String()); err != nil {
+		badRequest(w, "no pude abrir el navegador: "+err.Error())
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func cmdUI(args []string) int {
@@ -157,16 +210,8 @@ func cmdUI(args []string) int {
 	// apus abre en la biblioteca; la página de Subir (/) aparece cuando hace
 	// falta: conectar un proyecto sin remoto, un rechazo de GitHub, un secreto.
 	srv.start = "/biblioteca"
-	return srv.serve(port, portSet, open, "1280,780", func(mux *http.ServeMux) {
-		mux.HandleFunc("/api/pick", srv.guard(srv.apiPick))
-		mux.HandleFunc("/api/inspect", srv.guard(srv.apiInspect))
-		mux.HandleFunc("/api/send", srv.guard(srv.apiSend))
-		mux.HandleFunc("/api/resolve", srv.guard(srv.apiResolve))
-		mux.HandleFunc("/api/token", srv.guard(srv.apiToken))
-		mux.HandleFunc("/api/workflow", srv.guard(srv.apiWorkflow))
-		mux.HandleFunc("/api/aerodramus", srv.guard(srv.apiAerodramus))
-		srv.libraryRoutes(mux)
-	})
+	srv.title, srv.iconPNG = "apus", appIcon
+	return srv.serve(port, portSet, open, "1280,780", srv.apusRoutes)
 }
 
 func randomToken() string {
@@ -200,6 +245,16 @@ func (s *uiServer) watchdog() {
 // allowed dice si el pedido viene de la propia página: el Host exacto y la
 // cookie con el token.
 func (s *uiServer) allowed(r *http.Request) bool {
+	if s.native {
+		// Sin puerto, solo la ventana llega hasta acá. Igual, si el pedido viene
+		// de una página de otro origen (un sitio abierto adentro), no pasa.
+		o := r.Header.Get("Origin")
+		if o == "" || o == "null" {
+			return true
+		}
+		u, err := url.Parse(o)
+		return err == nil && u.Host == r.Host
+	}
 	c, err := r.Cookie(s.cookie)
 	return err == nil && c.Value == s.token && r.Host == s.host
 }
@@ -232,7 +287,7 @@ func (s *uiServer) bye(w http.ResponseWriter, r *http.Request) {
 // index entrega la página. El enlace que abre la ventana trae el token; a
 // partir de ahí vive en una cookie, así que recargar la página sigue andando.
 func (s *uiServer) index(w http.ResponseWriter, r *http.Request) {
-	if r.Host != s.host {
+	if !s.native && r.Host != s.host {
 		http.Error(w, "sin permiso", http.StatusForbidden)
 		return
 	}
@@ -265,7 +320,7 @@ func (s *uiServer) index(w http.ResponseWriter, r *http.Request) {
 // icon no pide el token: es una imagen pública, y el navegador la pide también
 // para la barra de tareas, a veces sin la cookie.
 func (s *uiServer) icon(w http.ResponseWriter, r *http.Request) {
-	if r.Host != s.host {
+	if !s.native && r.Host != s.host {
 		http.Error(w, "sin permiso", http.StatusForbidden)
 		return
 	}
@@ -503,6 +558,13 @@ func openBrowser(url, size string) {
 		}
 	}
 
+	if err := openInBrowser(url); err != nil {
+		note("abrí esto a mano: " + url)
+	}
+}
+
+// openInBrowser abre url con el navegador predeterminado del sistema.
+func openInBrowser(url string) error {
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "windows":
@@ -512,7 +574,5 @@ func openBrowser(url, size string) {
 	default:
 		cmd = exec.Command("xdg-open", url)
 	}
-	if err := cmd.Start(); err != nil {
-		note("abrí esto a mano: " + url)
-	}
+	return cmd.Start()
 }
