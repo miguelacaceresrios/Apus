@@ -83,6 +83,8 @@ button { font: inherit; color: inherit; }
 .t-lateral #bg { background-color: var(--accent2); }
 .t-lateral #bg2 { left: 0; right: 0; bottom: 0; height: 37vh; background: #f2f2ef; border-top: 2px solid rgba(0,0,0,.18); }
 .t-lateral .card { transform-origin: left center; }
+.card.noanim { transition: none; }
+#probe { visibility: hidden; pointer-events: none; transition: none; }
 .t-lateral .card .refl { display: none; }
 .t-lateral .card .art img.contain { padding: 34% 16% 10%; }
 .t-lateral .card .box { background: #fff; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
@@ -100,6 +102,11 @@ button { font: inherit; color: inherit; }
 .t-centrado .card:not(.on) { filter: brightness(.72); }
 .t-centrado .card .line { height: 4px; flex: none; background: var(--s); }
 .t-centrado.no-refl .card .refl { display: none; }
+.t-centrado .card .art { container-type: size; }
+.t-centrado .card .mono { left: 0; right: 0; top: 14%; text-align: center; font-size: 52cqh; color: rgba(255,255,255,.22); }
+.t-centrado .card .cname { position: absolute; left: 8%; right: 8%; bottom: 8%; font: 800 clamp(13px, 10cqw, 24px)/1.05 var(--display); color: #fff; overflow-wrap: anywhere; text-shadow: 0 1px 8px rgba(0,0,0,.3); }
+/* Las de atrás se superponen: sus títulos y etiquetas quedarían cortados. */
+.t-lateral .card:not(.on) .title, .t-lateral .card:not(.on) .foot span { visibility: hidden; }
 
 /* select */
 .t-select body, .t-select { color: #111; }
@@ -116,6 +123,10 @@ button { font: inherit; color: inherit; }
 .t-select .card .tag b { font: 900 22px/1 var(--jp); }
 .t-select .card .tag span { font: 700 12px var(--jp); color: var(--s); }
 .t-select .card:not(.on) .tag { display: none; }
+.t-select .card .tag { right: auto; width: max-content; min-width: 104%; }
+.t-select .card .refl { display: none; }
+/* En una carta chica con portada, el kanji tapa la imagen. */
+.t-select .card:not(.on) .art img ~ .kanji { display: none; }
 .t-select #top { color: #111; }
 .t-select #title { display: flex; }
 .t-select .tool { border-radius: 0; transform: skewX(-10deg); }
@@ -147,7 +158,9 @@ button { font: inherit; color: inherit; }
 .t-centrado #info .name, .t-centrado #info .meta { justify-content: center; }
 .t-select #info { left: 4vw; right: 4vw; top: 74vh; background: #111; color: #efe9dc; padding: 14px 32px 14px 24px; clip-path: polygon(0 0, 100% 0, 98.5% 100%, 0 100%); flex-direction: row; align-items: center; gap: 36px; }
 .t-select #info .left { display: flex; flex-direction: column; gap: 6px; min-width: 300px; }
-.t-select #info .right { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.t-select #info .right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.t-select #info .meta { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-select #info .meta > * { margin-right: 22px; }
 .t-select #info .name b { font-family: var(--jp); font-size: 22px; }
 .t-select #info .kan { font: 900 22px var(--jp); color: var(--accent3); }
 #info .left, #info .right { display: contents; }
@@ -170,13 +183,23 @@ button { font: inherit; color: inherit; }
 .t-select .step::after { display: none; }
 
 /* ── atajos ─────────────────────────────────────────────────────── */
-#keys { position: absolute; left: 4vw; right: 4vw; bottom: 22px; display: flex; justify-content: center; gap: 26px; flex-wrap: wrap; font: 500 13px var(--text); z-index: 60; opacity: .9; }
-.t-lateral #keys { justify-content: flex-start; }
-.t-select #keys { justify-content: flex-start; font: 700 13px var(--jp); }
-#keys button { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 2px 0; cursor: pointer; font: inherit; color: inherit; }
-#keys button:hover kbd { opacity: 1; }
+#keys { position: absolute; left: 4vw; right: 4vw; bottom: 22px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; z-index: 60; }
+.t-lateral #keys, .t-select #keys { justify-content: flex-start; }
+.act { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border: 1.5px solid currentColor; border-radius: 4px; background: transparent; color: inherit; font: 600 13px var(--text); text-decoration: none; cursor: pointer; opacity: .78; transition: opacity .15s, background .15s; }
+.act:hover:not(:disabled) { opacity: 1; }
+.act:disabled { cursor: default; }
+.act.primary { height: 42px; padding: 0 20px; font: 700 15px var(--display); opacity: 1; background: #fff; color: #111; border-color: #fff; margin-right: 8px; }
+.act.primary.done { background: transparent; color: var(--ok); border-color: currentColor; }
+.act.primary.warn { background: var(--block); border-color: var(--block); color: #fff; }
+.act.primary.busy { opacity: .7; }
+.act .jp { font: 700 12px var(--jp); opacity: .8; }
+.t-lateral .act.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+.t-lateral .act.primary.done { background: transparent; color: #1f8a3a; border-color: currentColor; }
+.t-select .act { border-radius: 0; transform: skewX(-10deg); font-family: var(--jp); border-color: #111; color: #111; opacity: .85; }
+.t-select .act.primary { background: #c8102e; border-color: #c8102e; color: #fff; }
+.t-select .act.primary.done { background: transparent; color: #1f8a3a; border-color: currentColor; }
+.t-select .act.primary.warn { background: #111; border-color: #111; }
 kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px; border: 1.5px solid currentColor; border-radius: 3px; font: 600 11px var(--mono); opacity: .8; }
-.t-select kbd { border-radius: 0; transform: skewX(-10deg); background: #111; color: #efe9dc; border-color: #111; opacity: 1; }
 
 /* ── paneles ───────────────────────────────────────────────────── */
 .panel { position: fixed; z-index: 100; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); background: #15171c; color: #eee; padding: 26px 24px; overflow: auto; box-shadow: -20px 0 60px rgba(0,0,0,.45); font: 14px/1.5 var(--text); user-select: text; }
@@ -234,10 +257,10 @@ code, .path { font: 12px var(--mono); word-break: break-all; }
 				<div id="menuWrap">
 					<button class="tool" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuList">Menú</button>
 					<div id="menuList" hidden>
-						<button type="button" id="back">Subir una carpeta nueva</button>
 						<button type="button" id="scan">Buscar repos <kbd>B</kbd></button>
 						<button type="button" id="add">Agregar carpeta <kbd>A</kbd></button>
 						<button type="button" id="openSettings">Ajustes <kbd>,</kbd></button>
+						<button type="button" id="github" title="Token de GitHub y chequeo en los pull requests">Cuenta de GitHub</button>
 					</div>
 				</div>
 			</nav>
@@ -491,11 +514,13 @@ function buildCard(p, i) {
 	const art = artFor(p);
 	const theme = prefs.theme;
 	if (theme === "lateral") {
-		box.append(el("div", { className: "head" }, el("span", { textContent: p.lang || "—" }), el("span", { textContent: p.branch || "" })));
+		box.append(el("div", { className: "head" }, el("span", { textContent: p.lang || "" }), el("span", { textContent: p.branch || "" })));
 		if (!p.cover) art.append(el("span", { className: "mono", textContent: p.name.charAt(0).toUpperCase() }));
 		art.append(el("span", { className: "title", textContent: p.name }));
 		box.append(art, el("div", { className: "foot" }, el("i"), el("span", { textContent: STATES[p.state].es.toUpperCase() })));
 	} else if (theme === "centrado") {
+		// Sin portada, un rectángulo de color no dice de quién es: la inicial y el nombre.
+		if (!p.cover) art.append(el("span", { className: "mono", textContent: p.name.charAt(0).toUpperCase() }), el("span", { className: "cname", textContent: p.name }));
 		box.append(art, el("div", { className: "line" }));
 	} else {
 		const k = kanji(p.name);
@@ -505,65 +530,114 @@ function buildCard(p, i) {
 			el("div", { className: "tag" }, el("b", { textContent: p.name }), el("span", { textContent: STATES[p.state].jp + " · " + STATES[p.state].es.toLowerCase() })));
 	}
 	b.append(box, el("div", { className: "refl" }));
-	b.onclick = () => select(list.indexOf(p));
+	// Por carpeta, no por objeto: la carta sobrevive a los refrescos y p queda viejo.
+	b.onclick = () => select(list.findIndex((q) => q.dir === p.dir));
 	b.addEventListener("dragover", (e) => { e.preventDefault(); b.classList.add("drop"); });
 	b.addEventListener("dragleave", () => b.classList.remove("drop"));
 	b.addEventListener("drop", (e) => { e.preventDefault(); b.classList.remove("drop"); dropCover(p, e.dataTransfer.files[0]); });
 	return b;
 }
 
+// cardSig es lo que se ve de una carta: si no cambió, la carta se reusa tal
+// cual. Rehacerlas todas en cada refresco hacía parpadear la fila entera
+// (las ocultas aparecían y se desvanecían, las portadas se volvían a cargar).
+const sigs = new Map(); // dir -> firma con la que se armó su carta
+function cardSig(p, i) {
+	return [prefs.theme, p.name, p.color, p.cover, p.coverRev, p.state, p.lang, p.branch, prefs.theme === "select" ? i : ""].join("|");
+}
+
 function rebuild() {
 	const row = $("row");
-	row.replaceChildren();
-	cards.clear();
+	const keep = new Set(), fresh = [];
 	list.forEach((p, i) => {
+		keep.add(p.dir);
+		const sig = cardSig(p, i), old = cards.get(p.dir);
+		if (old && sigs.get(p.dir) === sig) return;
 		const c = buildCard(p, i);
+		if (old) {
+			// Queda donde estaba la anterior. Solo la posición: el resto del estilo
+			// (--c, --s, --kfs) es de la carta nueva.
+			for (const k of ["left", "top", "width", "height", "transform", "opacity", "zIndex", "fontSize"]) c.style[k] = old.style[k];
+			old.replaceWith(c);
+		} else {
+			c.classList.add("noanim"); // una carta nueva aparece en su lugar, sin volar hasta ahí
+			row.append(c);
+			fresh.push(c);
+		}
 		cards.set(p.dir, c);
-		row.append(c);
+		sigs.set(p.dir, sig);
 	});
+	for (const [dir, c] of cards) {
+		if (!keep.has(dir)) { c.remove(); cards.delete(dir); sigs.delete(dir); }
+	}
 	layout();
+	if (fresh.length) requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach((c) => c.classList.remove("noanim"))));
+}
+
+// rightEdge dice dónde termina en pantalla una carta con esa caja y esa
+// transformación, ya terminada la animación. Con la perspectiva, una carta
+// girada a la derecha del centro se ve más ancha de lo que da la cuenta: se
+// mide con una carta invisible, sin transición.
+function rightEdge(x, y, w, h, tr) {
+	let probe = $("probe");
+	if (!probe || !probe.isConnected) {
+		probe = el("div", { id: "probe", className: "card" });
+		probe.setAttribute("aria-hidden", "true");
+		$("row").append(probe);
+	}
+	Object.assign(probe.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px", transform: tr });
+	return probe.getBoundingClientRect().right;
 }
 
 // layout ubica las portadas según el estilo, el foco y el tamaño de la ventana.
 function layout() {
 	const W = innerWidth, H = innerHeight, theme = prefs.theme;
+	// Lo que queda entre las dos flechas: una carta que no entra entera no se muestra.
+	const minX = W * 0.022 + 60, maxX = W - W * 0.022 - 60;
+	// Y entre la barra de arriba y el cuadro de info: con la ventana baja, los
+	// porcentajes solos dejaban la carta encima de los filtros o del título.
+	const topBar = Math.max($("top").getBoundingClientRect().bottom, theme === "select" ? $("title").getBoundingClientRect().bottom : 0);
+	const infoTop = $("info").getBoundingClientRect().top;
 	list.forEach((p, i) => {
 		const c = cards.get(p.dir);
 		if (!c) return;
 		const k = i - sel, a = Math.abs(k);
 		let w, h, x, y, tr = "none", op = 1, z = 50 - a;
 		if (theme === "lateral") {
-			h = Math.min(H * 0.46, 400); w = h * 0.79;
+			const y0 = Math.max(H * 0.18, topBar + 16);
+			h = Math.min(H * 0.46, 520, infoTop - 16 - y0); w = h * 0.79;
 			const x0 = W * 0.08;
-			y = H * 0.18;
+			y = y0;
 			if (k === 0) { x = x0; }
 			else if (k > 0) {
 				const s = Math.max(0.42, 0.74 - 0.07 * (k - 1));
 				x = x0 + w + 50 + (k - 1) * (w * 0.37);
 				y += h * (1 - s) * 0.55;
 				tr = "scale(" + s + ") rotateY(-32deg)";
-				if (x > W + 40) op = 0;
+				if (rightEdge(x, y, w, h, tr) > maxX) op = 0;
 			} else { x = -w - 60; op = 0; }
 		} else if (theme === "centrado") {
-			const big = Math.min(H * 0.45, 380);
+			const big = Math.min(H * 0.45, 480);
 			if (k === 0) { h = big; w = h * 0.73; x = W / 2 - w / 2; y = H * 0.5 - h * 0.62; }
 			else {
 				h = big * 0.74; w = h * 0.73;
 				const gap = big * 0.73 / 2 + 26;
 				x = W / 2 + Math.sign(k) * (gap + (a - 1) * (w + 16)) - (k < 0 ? w : 0);
 				y = H * 0.5 - big * 0.62 + (big - h) * 0.55;
-				if (x + w < -20 || x > W + 20) op = 0;
+				if (x < minX || x + w > maxX) op = 0;
 			}
 		} else {
-			const big = Math.min(H * 0.44, 380);
-			if (k === 0) { h = big; w = h * 0.74; x = W * 0.33; y = H * 0.22; }
+			const top = Math.max(H * 0.22, topBar + 14);
+			// Debajo de la carta va la etiqueta con el nombre (unos 54px): tampoco la tapa el cuadro de info.
+			const big = Math.min(H * 0.44, 480, infoTop - 62 - top);
+			if (k === 0) { h = big; w = h * 0.74; x = W * 0.33; y = top; }
 			else {
 				h = big * 0.62; w = h * 0.71;
-				if (k > 0) { x = W * 0.33 + big * 0.74 + 10 + (k - 1) * (w * 0.97); y = H * 0.22 + big * 0.26 - (k - 1) * 26; }
-				else { x = W * 0.33 - 20 - a * (w * 0.97); y = H * 0.22 + big * 0.38 + (a - 1) * 26; }
+				if (k > 0) { x = W * 0.33 + big * 0.74 + 10 + (k - 1) * (w * 0.97); y = top + big * 0.26 - (k - 1) * 26; }
+				else { x = W * 0.33 - 20 - a * (w * 0.97); y = top + big * 0.38 + (a - 1) * 26; }
 				// Como en el diseño: cuatro cartas a la derecha y dos a la izquierda,
 				// y ninguna cortada contra el borde de la ventana.
-				if (k > 4 || k < -2 || x < 0 || x + w > W - 8) op = 0;
+				if (k > 4 || k < -2 || x < minX || x + w > maxX) op = 0;
 			}
 			c.style.fontSize = h + "px";
 		}
@@ -579,7 +653,7 @@ function layout() {
 function paintFocus() {
 	const p = list[sel];
 	const root = document.documentElement;
-	$("empty").hidden = all.length > 0;
+	$("empty").hidden = !loaded || all.length > 0;
 	$("info").style.visibility = p ? "visible" : "hidden";
 	$("prev").hidden = $("next").hidden = !p;
 	if (!p) { $("bg").style.background = ""; return; }
@@ -614,6 +688,7 @@ function paintFocus() {
 	if (p.lastSent) meta.push("subido " + ago(p.lastSent));
 	info.querySelector(".meta").replaceChildren(...meta.map((t) => el("span", { textContent: t })));
 	paintSteps(p);
+	paintActions();
 	paintSettingsProject();
 }
 
@@ -622,9 +697,16 @@ function paintFocus() {
 function paintSteps(p) {
 	const names = ["scan", "add", "commit", "pull", "push"];
 	const f = flights[p.dir];
-	let marks = [0, 0, 0, 0, 0]; // 0 nada, 1 bien, 2 atención, 3 mal
-	if (p.state === "block") marks[0] = 3;
+	let marks = [0, 0, 0, 0, 0]; // 0 nada, 1 bien, 2 atención (falta), 3 mal
+	// Sin una subida reciente, lo que dice git: verde lo que ya está, ámbar lo que falta.
+	if (p.state === "block") marks = [3, 0, 0, 0, 0];
+	else if (p.state === "ok") marks = [1, 1, 1, 1, 1];
+	else if (p.state === "pend" || p.state === "none") {
+		const dirty = p.changes > 0, unpushed = dirty || p.ahead > 0 || p.state === "pend";
+		marks = [1, dirty ? 2 : 1, dirty ? 2 : 1, 0, p.state === "none" ? 0 : unpushed ? 2 : 1];
+	}
 	if (f && f.data) {
+		marks = [0, 0, 0, 0, 0];
 		const r = f.data.result || {};
 		const cmds = (r.steps || []).map((s) => s.cmd || "").join("\n");
 		if (f.data.reason === "secrets") marks = [3, 0, 0, 0, 0];
@@ -645,7 +727,11 @@ function paintSteps(p) {
 	steps.classList.toggle("busy", busyDir === p.dir);
 	steps.replaceChildren(...names.map((n, i) => {
 		const s = el("span", { className: "step" }, el("i"), el("span", { textContent: sel_ ? pad(i + 1) + " " + n.toUpperCase() : n }));
-		if (marks[i]) { s.style.setProperty("--sc", color[marks[i]]); s.style.setProperty("--sf", color[marks[i]]); }
+		if (marks[i]) {
+			s.style.setProperty("--sc", color[marks[i]]);
+			// Lo que falta va solo con el borde; en select, la barra entera.
+			if (marks[i] !== 2 || sel_) s.style.setProperty("--sf", color[marks[i]]);
+		}
 		return s;
 	}));
 }
@@ -671,21 +757,44 @@ function paintTop() {
 	} else fl.replaceChildren();
 }
 
-function paintKeys() {
+// paintActions es la barra de abajo: lo que se puede hacer con el proyecto
+// elegido, con botones de verdad. El principal dice lo que va a pasar; los
+// atajos de teclado quedan en la pista de cada botón.
+function paintActions() {
+	const p = list[sel];
+	const bar = $("keys");
+	if (!p) { bar.replaceChildren(); return; }
 	const jp = prefs.theme === "select";
-	const code = () => list[sel] && act({ action: "code", dir: list[sel].dir });
-	const keys = [
-		["Enter", jp ? "決定 · Subir" : "Subir", send],
-		["C", jp ? "開く · VS Code" : "VS Code", code],
-		["L", jp ? "記録 · Log" : "Log", () => togglePanel("log")],
-		["A", jp ? "追加 · Agregar" : "Agregar", () => act({ action: "pick" })],
-		["←  →", jp ? "選択 · Elegir" : "Elegir", () => select(sel + 1)],
-	];
-	$("keys").replaceChildren(...keys.map(([k, t, fn]) => {
-		const b = el("button", { type: "button" }, el("kbd", { textContent: k }), t);
-		b.onclick = fn;
+	const btn = (text, key, fn, cls) => {
+		const b = el("button", { type: "button", className: "act" + (cls ? " " + cls : ""), textContent: text });
+		if (key) b.title = "Atajo: " + key;
+		if (fn) b.onclick = fn; else b.disabled = true;
 		return b;
-	}));
+	};
+	let main;
+	if (busyDir === p.dir) main = btn("Subiendo…", "", null, "primary busy");
+	else if (p.state === "missing") main = btn("La carpeta ya no está", "", null, "primary");
+	else if (p.state === "block") main = btn("Ver lo que encontró apus-guard", "Enter", () => toSubir(p, "secrets"), "primary warn");
+	else if (p.state === "none" && !p.remoteUrl) main = btn("Conectar a GitHub", "Enter", send, "primary");
+	else if (p.state === "ok") main = btn("Al día ✓", "", null, "primary done");
+	else {
+		const parts = [];
+		if (p.changes) parts.push(p.changes + (p.changes === 1 ? " cambio" : " cambios"));
+		if (p.ahead) parts.push(p.ahead + (p.ahead === 1 ? " commit" : " commits"));
+		main = btn(parts.length ? "Subir " + parts.join(" y ") : "Publicar la rama", "Enter", send, "primary");
+	}
+	if (jp && !main.disabled) main.prepend(el("span", { className: "jp", textContent: "決定" }));
+	const rest = [
+		btn("VS Code", "C", () => act({ action: "code", dir: p.dir })),
+		btn("Carpeta", "E", () => act({ action: "folder", dir: p.dir })),
+	];
+	if (p.browse) {
+		const a = el("a", { className: "act", href: p.browse, target: "_blank", rel: "noopener", textContent: "GitHub ↗" });
+		a.title = "Abre el repo en el navegador";
+		rest.push(a);
+	}
+	rest.push(btn("Log", "L", () => togglePanel("log")));
+	bar.replaceChildren(main, ...rest);
 }
 
 function applyTheme() {
@@ -714,7 +823,7 @@ function applyTheme() {
 		return b;
 	}));
 	$("refl").checked = !prefs.sinReflejo;
-	paintKeys();
+	paintActions();
 	rebuild();
 	paintTop();
 }
@@ -735,16 +844,42 @@ function select(i) {
 	layout();
 }
 
-async function load() {
+// La última biblioteca que llegó queda guardada en el navegador: al abrir se
+// dibuja esa al instante, con su estilo, y se cambia por la nueva cuando git
+// termina de leer los proyectos (puede tardar un segundo o más).
+const SNAPSHOT = "apus.biblioteca";
+let loaded = false; // hasta que algo llegue, la biblioteca no está "vacía": está cargando
+
+function fromSnapshot() {
 	try {
-		const d = await api("/api/library");
-		take(d);
-	} catch (e) {
-		toast("No pude leer la biblioteca: " + e.message);
-	}
+		const d = JSON.parse(localStorage.getItem(SNAPSHOT) || "null");
+		if (d && Array.isArray(d.projects)) { loaded = true; take(d, true); }
+	} catch (e) { /* una foto rota se ignora */ }
+}
+
+// Una sola lectura a la vez: al abrir, la carga y el foco de la ventana
+// llegan juntos, y dos lecturas en paralelo tardan más que una.
+// fresh: después de subir, una lectura que empezó antes no sirve; se espera y se lee de nuevo.
+let loading = null, loadedAt = 0;
+async function load(fresh) {
+	if (fresh && loading) await loading;
+	if (!loading) loading = (async () => {
+		try {
+			const d = await api("/api/library");
+			loaded = true;
+			loadedAt = Date.now();
+			take(d);
+		} catch (e) {
+			toast("No pude leer la biblioteca: " + e.message);
+		} finally {
+			loading = null;
+		}
+	})();
+	return loading;
 }
 
 function take(d, force) {
+	try { localStorage.setItem(SNAPSHOT, JSON.stringify(d)); } catch (e) { /* sin lugar: se lee cada vez */ }
 	const themeChanged = force || (d.prefs && (d.prefs.theme !== prefs.theme || d.prefs.sinReflejo !== prefs.sinReflejo));
 	all = d.projects || [];
 	if (d.prefs) prefs = d.prefs;
@@ -773,18 +908,21 @@ async function savePrefs(change) {
 	} catch (e) { toast(e.message); }
 }
 
+// toSubir lleva a la página de Subir con la carpeta de p puesta y el motivo,
+// para lo que la biblioteca no hace: conectar un remoto, juntar cambios de
+// GitHub, ver los secretos que encontró apus-guard.
+function toSubir(p, motivo) {
+	try { localStorage.setItem("apus.dir", p.dir); } catch (e) { /* da igual */ }
+	location.href = "/?motivo=" + motivo;
+}
+
 async function send() {
 	const p = list[sel];
 	if (!p || busyDir) return;
 	if (p.state === "missing") { toast("Esa carpeta ya no está."); return; }
-	if (p.state === "none" && !p.remoteUrl) {
-		// Conectar un remoto es lo que hace la ventana de Subir: va con la carpeta puesta.
-		try { localStorage.setItem("apus.dir", p.dir); } catch (e) { /* da igual */ }
-		location.href = "/";
-		return;
-	}
+	if (p.state === "none" && !p.remoteUrl) return toSubir(p, "remoto");
 	busyDir = p.dir;
-	paintTop(); paintSteps(p);
+	paintTop(); paintSteps(p); paintActions();
 	let data;
 	try {
 		data = await api("/api/library/send", { dir: p.dir });
@@ -794,15 +932,16 @@ async function send() {
 	busyDir = "";
 	flights[p.dir] = { at: new Date(), data };
 	if (data.error) {
-		if (data.reason === "secrets") toast("apus-guard frenó la subida de " + p.name + ". Abrí Aerodramus para ver qué encontró.");
-		else if (data.reason === "diverged" || data.reason === "conflicts") toast("GitHub tiene cambios que " + p.name + " no tiene. Resolvelo en la ventana de Subir.");
-		else toast(data.error + (data.hint ? " — " + data.hint : ""));
+		// Lo que solo se resuelve en la página de Subir, se resuelve allá, con la carpeta puesta.
+		if (data.reason === "secrets") return toSubir(p, "secrets");
+		if (data.reason === "diverged" || data.reason === "conflicts") return toSubir(p, "diverged");
+		toast(data.error + (data.hint ? " — " + data.hint : ""));
 	} else {
 		const r = data.result || {};
 		toast(r.pushed ? p.name + ": subido" + (r.commit ? " (" + r.commit + ")" : "") : p.name + ": " + (r.summary || "nada para subir"), true);
 	}
 	if (!$("log").hidden) paintLog();
-	await load();
+	await load(true);
 }
 
 function paintLog() {
@@ -899,7 +1038,7 @@ $("prev").onclick = () => select(sel - 1);
 $("next").onclick = () => select(sel + 1);
 $("add").onclick = $("addEmpty").onclick = () => act({ action: "pick" });
 $("scan").onclick = $("scanEmpty").onclick = () => scan("");
-$("back").onclick = () => { location.href = "/"; };
+$("github").onclick = () => { location.href = "/#github"; };
 $("openSettings").onclick = () => togglePanel("settings");
 document.querySelectorAll("[data-close]").forEach((b) => { b.onclick = () => togglePanel(""); });
 $("refl").onchange = () => savePrefs({ sinReflejo: !$("refl").checked });
@@ -954,8 +1093,9 @@ addEventListener("dragover", (e) => e.preventDefault());
 addEventListener("drop", (e) => { e.preventDefault(); if (list[sel] && !e.target.closest(".card")) dropCover(list[sel], e.dataTransfer.files[0]); });
 
 addEventListener("resize", () => layout());
-// Al volver a la ventana, el estado de git pudo cambiar.
-addEventListener("focus", () => { if (!busyDir) load(); });
+// Al volver a la ventana, el estado de git pudo cambiar; pero no en cada
+// cambio de ventana: con medio minuto alcanza.
+addEventListener("focus", () => { if (!busyDir && Date.now() - loadedAt > 30000) load(); });
 
 // La biblioteca necesita más lugar que "Subir": si la ventana es la chica, se agranda.
 try {
@@ -967,6 +1107,7 @@ try {
 } catch (e) { /* el navegador no deja: se usa como está */ }
 
 applyTheme();
+fromSnapshot();
 load();
 setInterval(() => api("/api/ping").catch(() => {}), 60000);
 addEventListener("pagehide", () => { try { navigator.sendBeacon("/api/bye"); } catch (e) { /* da igual */ } });

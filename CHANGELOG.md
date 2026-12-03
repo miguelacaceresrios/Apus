@@ -1,5 +1,14 @@
 # Cambios
 
+## Sin publicar
+
+- **La ventana abre en la biblioteca.** La página de Subir aparece solo cuando hace falta: un proyecto sin remoto, un push que GitHub rechaza porque tiene cambios que el proyecto no, o un secreto que encontró apus-guard. Llega con la carpeta puesta y dice por qué; después de una subida limpia vuelve sola. El token de GitHub está en **Menú › Cuenta de GitHub**.
+- **La biblioteca carga mucho más rápido**: con 23 proyectos, de 7 a 9 segundos a 1. Lee cada proyecto con 4 procesos de git en vez de unos 20, y al volver a abrirla muestra al instante lo último que vio mientras lee lo nuevo.
+- **Barra de acciones** en lugar de la lista de atajos: botones para el proyecto elegido, y el principal dice lo que va a pasar (*Subir 3 cambios y 1 commit*, *Conectar a GitHub*, *Ver lo que encontró apus-guard*, *Al día*). Al lado, VS Code, Carpeta, GitHub y Log; los atajos quedan como pista.
+- **Sin parpadeos al refrescar**: la biblioteca ya no rehace todas las portadas cada vez que lee los proyectos; solo cambia las que cambiaron. Al volver a la ventana relee si pasó medio minuto, no cada 5 segundos.
+- Arreglos de diseño en los tres estilos: los pasos `scan → push` muestran el estado del proyecto (antes solo después de subir), ninguna portada queda cortada contra el borde, debajo de las flechas, de los filtros o del título, las portadas sin imagen de Centrado muestran la inicial y el nombre, y en Select no hay reflejo ni kanji encima de las imágenes.
+- `scripts/test.sh` ya no agrega carpetas temporales a la biblioteca de la máquina.
+
 ## 2.4.0 - 2026-12-03
 
 - **Biblioteca**: tus proyectos como portadas, con su estado leído de git (al día, cambios sin subir, sin remoto, bloqueado por apus-guard), para subir cualquiera con `Enter` sin volver a elegir la carpeta. Lo que subís desde la ventana entra solo. La portada sale del proyecto (`icon.*`, `logo.*`, el ícono de Godot, la primera imagen del README) o la soltás encima. Tres estilos, Lateral, Centrado y Select, que se cambian arriba a la derecha. La ventana de Subir tiene pestañas para ir a la biblioteca y volver. Atajos: `C` abre en VS Code, `L` muestra lo que corrió git, `A` agrega.

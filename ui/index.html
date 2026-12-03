@@ -65,11 +65,7 @@ header { display: flex; align-items: baseline; justify-content: space-between; m
 h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
 header p { margin: 2px 0 0; font-size: 13px; color: var(--dim); }
 header .links { display: flex; gap: 16px; }
-header { margin-bottom: 16px; }
-.tabs { display: flex; gap: 4px; margin: 0 0 24px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
-.tabs button { flex: 1; height: 34px; border: 0; border-radius: 5px; background: none; color: var(--dim); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.tabs button:hover { color: var(--ink); }
-.tabs button[aria-current="page"] { background: var(--primary); color: var(--on-primary); cursor: default; }
+
 
 label {
 	display: block; margin: 0 0 6px;
@@ -161,13 +157,10 @@ p code, .fix code { padding: 1px 4px; border-radius: 4px; background: var(--info
 			<p>Tu carpeta a GitHub, en un paso.</p>
 		</div>
 		<div class="links">
+			<button class="link" id="library">← Biblioteca</button>
 			<button class="link" id="toggleSettings" aria-expanded="false">GitHub</button>
 		</div>
 	</header>
-	<nav class="tabs" aria-label="Menú">
-		<button type="button" aria-current="page">Subir</button>
-		<button type="button" id="library">Biblioteca</button>
-	</nav>
 
 	<section class="panel" id="settings" hidden>
 		<h2>GitHub</h2>
@@ -405,7 +398,10 @@ function mostrarResultado(r) {
 		const warn = (res.findings || []).length;
 		const notes = [res.pushed ? res.summary : "", res.note, warn ? plural(warn, "aviso", "avisos") + " de apus-guard, arriba" : ""].filter(Boolean);
 		panel("ok", res.pushed ? "Subido" : (res.summary || "Listo"), notes.join(" · "),
-			res.url ? el("p", null, el("a", { href: res.url, target: "_blank", rel: "noopener", textContent: "Ver en GitHub →" })) : null);
+			res.url ? el("p", null, el("a", { href: res.url, target: "_blank", rel: "noopener", textContent: "Ver en GitHub →" })) : null,
+			acciones(boton("Volver a la biblioteca", "primary", alaBiblioteca)));
+		// Sin avisos que leer, se vuelve sola: esta página es una parada, no el inicio.
+		if (!warn) setTimeout(alaBiblioteca, 1600);
 		return;
 	}
 	switch (r.reason) {
@@ -515,13 +511,28 @@ $("addWorkflow").onclick = async () => {
 	}
 };
 
-$("library").onclick = () => { location.href = "/biblioteca"; };
+function alaBiblioteca() { location.href = "/biblioteca"; }
+$("library").onclick = alaBiblioteca;
+addEventListener("keydown", (e) => {
+	if (e.key === "Escape" && !busy && !e.target.closest("input")) alaBiblioteca();
+});
 
 // ─── arranque ───────────────────────────────────────────────────────────
 
 // La última carpeta que subiste queda puesta para la próxima.
 const ultima = guardado.get("dir");
 if (ultima) { $("dir").value = ultima; inspeccionar(); }
+
+// La biblioteca manda acá cuando hace falta algo que solo se hace en esta
+// página, y dice por qué.
+const MOTIVOS = {
+	remoto: "Este proyecto no tiene a dónde subir: pegá la URL de un repo de GitHub (vacío) y tocá Subir.",
+	diverged: "GitHub tiene cambios que esta carpeta no tiene. Tocá Subir para ver cómo juntarlos.",
+	secrets: "apus-guard encontró secretos en este proyecto: están abajo, con qué hacer en cada caso.",
+};
+const motivo = new URLSearchParams(location.search).get("motivo");
+if (MOTIVOS[motivo]) panel("info", "Desde la biblioteca", MOTIVOS[motivo]);
+if (location.hash === "#github") $("toggleSettings").click();
 
 // Mientras la ventana esté abierta, apus sigue vivo; al cerrarla se apaga (atajo).
 setInterval(() => api("/api/ping").catch(() => {}), 60000);
