@@ -41,6 +41,21 @@ Tiene estos cuidados:
 
 En Windows la ventana es `apusw.exe`, que no abre terminal: ni la suya ni la de cada `git`. Si algo falla antes de abrir, muestra el error en un cuadro de diálogo. La ventana sigue el tema claro u oscuro del sistema.
 
+## La biblioteca
+
+Tus proyectos como portadas, para subir cualquiera sin volver a elegir la carpeta. Se abre con **Biblioteca**, arriba en la ventana.
+
+- **Qué entra:** lo que agregás con **Agregar** (`A`), los repos que encuentra **Buscar repos** (`B`: elegís una carpeta, por defecto el Escritorio, y marcás cuáles), todo lo que subís con apus (la ventana, la terminal o la extensión) y, con la extensión de VS Code, los repos que abrís. Quitar un proyecto no toca su carpeta.
+- **La portada** sale del propio proyecto, sin bajar nada de internet: `.apus/cover.*`, `cover.*`, `icon.*`, `assets/icon.*`, `logo.*` y parecidos, el ícono de `project.godot`, o la primera imagen local del README. Si no tiene, va su color. Para elegir otra, soltá una imagen sobre la portada: apus guarda una copia aparte y nunca escribe en el proyecto.
+- **El estado** se lee de git cada vez: al día, cambios sin subir, sin remoto, o bloqueado si apus-guard tiene un secreto crítico pendiente en el log.
+- **Subir** (`Enter`) es el mismo vuelo de la ventana, al remoto que ya tiene el proyecto. Si no tiene remoto, te lleva a la ventana con la carpeta puesta para conectarlo. `C` lo abre en VS Code, `L` muestra lo que corrió git.
+- **Tres estilos**, en **Ajustes** (`,`): *Lateral*, la fila en perspectiva; *Centrado*, el foco al medio con reflejo, y fondo fluido, sólido u oscuro; *Select*, una pantalla de selección con kanji y caja de diálogo.
+- El avatar es la imagen pública de tu perfil de GitHub: el usuario del token guardado, o si no hay, el dueño que más se repite en los remotos.
+
+Se guarda en `library.json`, al lado del log de apus-guard, con las portadas elegidas en `covers/`. `APUS_LIBRARY` cambia dónde.
+
+Desde la terminal: `apus library` la lista (`--json` para programas), `apus library add CARPETA…` agrega, `apus library remove CARPETA` quita y `apus library scan [CARPETA]` busca repos y agrega los nuevos.
+
 ## apus-guard
 
 Revisa lo que "Subir" va a mandar: los archivos nuevos y los que cambiaron desde el último push, sin los que ignora `.gitignore`. Las reglas son fijas y apuntan a .NET y Azure:

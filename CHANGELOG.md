@@ -1,5 +1,12 @@
 # Cambios
 
+## Sin publicar
+
+- **Biblioteca**: tus proyectos como portadas, con su estado leído de git (al día, cambios sin subir, sin remoto, bloqueado por apus-guard), para subir cualquiera con `Enter` sin volver a elegir la carpeta. Lo que subís desde la ventana entra solo. La portada sale del proyecto (`icon.*`, `logo.*`, el ícono de Godot, la primera imagen del README) o la soltás encima. Tres estilos a elegir en Ajustes: Lateral, Centrado y Select. Atajos: `C` abre en VS Code, `L` muestra lo que corrió git, `A` agrega.
+- **Buscar repos** en la biblioteca (`B`): elegís una carpeta (arranca en el Escritorio), apus lista los repos que hay debajo, hasta tres niveles, y agregás los que marques.
+- `apus library`: la biblioteca desde la terminal (`add`, `remove`, `scan`, `--json`).
+- Lo que subís con `apus` desde la terminal, y por lo tanto desde la extensión, también entra a la biblioteca.
+
 ## 2.3.0 - 2026-10-12
 
 - **apus-guard**: antes de subir, busca secretos escritos en el código con reglas fijas para .NET y Azure: contraseñas y usuarios de SQL Server en connection strings, `AccountKey` de Storage, `SharedAccessKey` de Service Bus y Event Hubs, claves con nombre de secreto en `appsettings*.json`, y connection strings armados en archivos `.cs`. Con algo crítico no sube nada. La ventana muestra cada hallazgo con archivo, línea, severidad, el valor tapado y qué hacer (`dotnet user-secrets`, variable de entorno, Key Vault o Managed Identity). No marca relleno como `CHANGE_ME`, `${VAR}` o referencias de Key Vault. También está en la terminal: `apus guard`.
