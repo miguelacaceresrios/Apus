@@ -176,19 +176,7 @@ func entryPath(e *Entry) (string, error) {
 // openAt abre un archivo en una línea. Con VS Code va a la línea exacta; si
 // no está, se abre con el programa de siempre.
 func openAt(path string, line int) (string, error) {
-	var candidates []string
-	if runtime.GOOS == "windows" {
-		candidates = append(candidates,
-			filepath.Join(os.Getenv("LOCALAPPDATA"), `Programs\Microsoft VS Code\Code.exe`),
-			filepath.Join(os.Getenv("ProgramFiles"), `Microsoft VS Code\Code.exe`))
-	}
-	if p, err := exec.LookPath("code"); err == nil {
-		candidates = append(candidates, p)
-	}
-	for _, c := range candidates {
-		if _, err := os.Stat(c); err != nil {
-			continue
-		}
+	for _, c := range codeBinaries() {
 		cmd := exec.Command(c, "--goto", fmt.Sprintf("%s:%d", path, line))
 		noConsole(cmd)
 		if cmd.Start() == nil {

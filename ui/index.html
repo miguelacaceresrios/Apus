@@ -64,6 +64,12 @@ main { max-width: 480px; margin: 0 auto; }
 header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 24px; }
 h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
 header p { margin: 2px 0 0; font-size: 13px; color: var(--dim); }
+header .links { display: flex; gap: 16px; }
+header { margin-bottom: 16px; }
+.tabs { display: flex; gap: 4px; margin: 0 0 24px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.tabs button { flex: 1; height: 34px; border: 0; border-radius: 5px; background: none; color: var(--dim); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-current="page"] { background: var(--primary); color: var(--on-primary); cursor: default; }
 
 label {
 	display: block; margin: 0 0 6px;
@@ -154,8 +160,14 @@ p code, .fix code { padding: 1px 4px; border-radius: 4px; background: var(--info
 			<h1>apus</h1>
 			<p>Tu carpeta a GitHub, en un paso.</p>
 		</div>
-		<button class="link" id="toggleSettings" aria-expanded="false">GitHub</button>
+		<div class="links">
+			<button class="link" id="toggleSettings" aria-expanded="false">GitHub</button>
+		</div>
 	</header>
+	<nav class="tabs" aria-label="Menú">
+		<button type="button" aria-current="page">Subir</button>
+		<button type="button" id="library">Biblioteca</button>
+	</nav>
 
 	<section class="panel" id="settings" hidden>
 		<h2>GitHub</h2>
@@ -502,6 +514,8 @@ $("addWorkflow").onclick = async () => {
 		msg.textContent = e.message;
 	}
 };
+
+$("library").onclick = () => { location.href = "/biblioteca"; };
 
 // ─── arranque ───────────────────────────────────────────────────────────
 
