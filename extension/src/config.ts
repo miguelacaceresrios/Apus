@@ -54,6 +54,11 @@ export function notifyLevel(): NotifyLevel {
   return v === 'errors' || v === 'off' ? v : 'all';
 }
 
+/** Si los repos que se abren se anotan en la biblioteca de apus. */
+export function addToLibrary(): boolean {
+  return vscode.workspace.getConfiguration(SECTION).get('addToLibrary') !== false;
+}
+
 export function configuredBinary(): string {
   return nonEmpty(vscode.workspace.getConfiguration(SECTION).get('path'), '');
 }

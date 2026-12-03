@@ -94,6 +94,7 @@ The time of the last push comes from the remote-tracking branch's reflog. The ex
 | `apus.maxFileSize` | `50` | Largest file, in MB, that can be pushed (GitHub rejects files over 100 MB). User settings only. |
 | `apus.notifications` | `all` | What to notify: `all`, `errors` or `off`. |
 | `apus.logSize` | `20` | How many auto-commits to list. |
+| `apus.addToLibrary` | `true` | Add the repositories you open to the apus library (apus 2.4 or later). User settings only. |
 | `apus.path` | *(empty)* | Path to the apus binary. Empty: search the `PATH`. User settings only. |
 
 `apus.ignorePatterns` decides **when** to push, not **what** gets pushed. If there are other changes, apus runs `add -A` and the ignored files go in too. To keep files out of git, use `.gitignore`.

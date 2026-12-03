@@ -57,5 +57,6 @@
   "config.notifications.errors": "Avisar solo cuando algo falla.",
   "config.notifications.off": "No avisar nunca: el estado queda en la barra y en la vista.",
   "config.logSize": "Cuántos commits automáticos listar.",
+  "config.addToLibrary": "Anotar los repos que abrís en la biblioteca de apus, la de la ventana de apus (necesita apus 2.4 o más nuevo). Solo escribe en esta máquina.",
   "config.path": "Ruta al binario de apus (`apus.exe` en Windows). Vacío: se busca en el `PATH`."
 }

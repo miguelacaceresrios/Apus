@@ -1,7 +1,18 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { AUTO_TRAILER, autoMessage, parseFlight, parseJsonFlight, versionSpeaksJson } from '../../src/core/apus';
+import { promises as fs } from 'node:fs';
+import * as path from 'node:path';
+import {
+  AUTO_TRAILER,
+  autoMessage,
+  catalogRepo,
+  parseFlight,
+  parseJsonFlight,
+  versionHasLibrary,
+  versionSpeaksJson,
+} from '../../src/core/apus';
 import { browseUrl, parseAutoCommits, parseChanges, parseLastPush, type ChangedFile } from '../../src/core/git';
+import { tempDir } from './tmp';
 
 // Salidas reales de apus 2.1.0 (stderr, sin terminal).
 
@@ -207,4 +218,34 @@ test('browseUrl', () => {
   assert.equal(browseUrl('https://github.com/u/r.git'), 'https://github.com/u/r');
   assert.equal(browseUrl('../remote.git'), undefined);
   assert.equal(browseUrl('C:\\repos\\r'), undefined);
+});
+
+test('versionHasLibrary: apus tiene la biblioteca desde la 2.4.0', () => {
+  assert.equal(versionHasLibrary('apus 2.4.0\n'), true);
+  assert.equal(versionHasLibrary('apus 2.10.0'), true);
+  assert.equal(versionHasLibrary('apus 3.0.0'), true);
+  assert.equal(versionHasLibrary('apus 2.3.9'), false);
+  assert.equal(versionHasLibrary(''), false);
+});
+
+// Un apus de mentira que anota con qué argumentos lo llamaron.
+async function fakeApus(dir: string, version: string): Promise<{ binary: string; calls: string }> {
+  const calls = path.join(dir, 'calls.txt');
+  const binary = path.join(dir, `apus-${version}`);
+  await fs.writeFile(binary, `#!/bin/sh\nif [ "$1" = "--version" ]; then echo "apus ${version}"; exit 0; fi\necho "$@" >> "${calls}"\n`, {
+    mode: 0o755,
+  });
+  return { binary, calls };
+}
+
+test('catalogRepo anota con apus library add, y con un apus viejo no llama a nada', { skip: process.platform === 'win32' }, async () => {
+  const dir = await tempDir();
+  const nuevo = await fakeApus(dir, '2.4.0');
+  assert.equal(await catalogRepo(nuevo.binary, dir), true);
+  assert.equal((await fs.readFile(nuevo.calls, 'utf8')).trim(), `library add --quiet ${dir}`);
+
+  // Un apus 2.3 no conoce "library" (lo lee como mensaje de commit): ni se intenta.
+  const viejo = await fakeApus(await tempDir(), '2.3.0');
+  assert.equal(await catalogRepo(viejo.binary, dir), false);
+  await assert.rejects(fs.readFile(viejo.calls, 'utf8'));
 });

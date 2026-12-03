@@ -36,6 +36,8 @@ export interface RepoServices {
   allowList: AllowList;
   /** Un vuelo automático no subió nada porque la revisión encontró algo. */
   onHeld(repo: RepoController, findings: readonly Finding[]): void;
+  /** Anota el repo en la biblioteca de apus (la ventana). Sin esto, no se anota. */
+  catalog?(fsPath: string): void;
   /** Subir a mano con algo encontrado: true si el usuario decide subir igual. */
   confirmHeld(repo: RepoController, findings: readonly Finding[]): Promise<boolean>;
 }

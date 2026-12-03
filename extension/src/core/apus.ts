@@ -112,31 +112,62 @@ export function flightEnv(base: NodeJS.ProcessEnv, background: boolean): NodeJS.
   return env;
 }
 
-/** Si el apus que dice `apus --version` entiende --json: desde la 2.2.0. */
-export function versionSpeaksJson(versionOutput: string): boolean {
+/** Si lo que dice `apus --version` es esa versión o una más nueva. */
+function versionAtLeast(versionOutput: string, major: number, minor: number): boolean {
   const m = /\bapus (\d+)\.(\d+)\.(\d+)/.exec(versionOutput);
   if (!m) {
     return false;
   }
-  const [major, minor] = [Number(m[1]), Number(m[2])];
-  return major > 2 || (major === 2 && minor >= 2);
+  const [ma, mi] = [Number(m[1]), Number(m[2])];
+  return ma > major || (ma === major && mi >= minor);
+}
+
+/** Si el apus que dice `apus --version` entiende --json: desde la 2.2.0. */
+export function versionSpeaksJson(versionOutput: string): boolean {
+  return versionAtLeast(versionOutput, 2, 2);
+}
+
+/** Si el apus que dice `apus --version` tiene `apus library`: desde la 2.4.0. */
+export function versionHasLibrary(versionOutput: string): boolean {
+  return versionAtLeast(versionOutput, 2, 4);
 }
 
 /** Por binario y por versión del archivo: si lo actualizás en el mismo lugar, se vuelve a preguntar. */
-const jsonSupport = new Map<string, Promise<boolean>>();
+const versions = new Map<string, Promise<string>>();
 
-async function speaksJson(binary: string): Promise<boolean> {
+/** Lo que dice `apus --version`, o '' si no contesta. */
+async function versionOf(binary: string): Promise<string> {
   const stat = await fs.stat(binary).catch(() => undefined);
   const key = `${binary}\0${stat?.mtimeMs ?? 0}\0${stat?.size ?? 0}`;
-  let known = jsonSupport.get(key);
+  let known = versions.get(key);
   if (!known) {
     known = runProcess(binary, ['--version'], { cwd: path.dirname(binary), timeoutMs: 10_000 }).then(
-      (r) => r.code === 0 && versionSpeaksJson(r.stdout),
-      () => false,
+      (r) => (r.code === 0 ? r.stdout : ''),
+      () => '',
     );
-    jsonSupport.set(key, known);
+    versions.set(key, known);
   }
   return known;
+}
+
+async function speaksJson(binary: string): Promise<boolean> {
+  return versionSpeaksJson(await versionOf(binary));
+}
+
+/**
+ * Anota la carpeta en la biblioteca de apus, la de la ventana. Es un extra: si
+ * este apus no la tiene, o algo falla, no pasa nada. Devuelve si quedó anotada.
+ */
+export async function catalogRepo(binary: string, dir: string): Promise<boolean> {
+  if (!versionHasLibrary(await versionOf(binary))) {
+    return false;
+  }
+  const r = await runProcess(binary, ['library', 'add', '--quiet', dir], {
+    cwd: dir,
+    timeoutMs: 15_000,
+    env: flightEnv(process.env, true),
+  }).catch(() => undefined);
+  return r?.code === 0;
 }
 
 /**

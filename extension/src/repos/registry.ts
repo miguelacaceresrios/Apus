@@ -300,6 +300,7 @@ export class Registry implements vscode.Disposable {
     );
     this.lostFolders.delete(key);
     this.services.log.info(`repository opened: ${repo.rootUri.fsPath}`);
+    this.services.catalog?.(repo.rootUri.fsPath);
     this.changed();
     this.scheduleNesting();
   }
