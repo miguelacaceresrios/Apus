@@ -521,29 +521,20 @@ func describeProject(p *LibraryProject, secrets int) LibraryItem {
 		}
 	}
 
-	in := Inspect(p.Dir)
-	it.IsRepo = in.IsRepo
-	it.Summary = in.Summary
-	if !in.IsRepo {
+	r, last, ok := quickRepo(p.Dir)
+	if !ok {
 		it.State = stateNoRepo
 		it.Summary = "todavía no es un repo"
 		return it
 	}
-	r, err := LoadRepo(p.Dir)
-	if err != nil {
-		it.State = stateNoRepo
-		return it
-	}
+	it.IsRepo = true
+	it.Summary = r.Summary()
 	it.Branch, it.RemoteURL = r.Branch, r.RemoteURL
 	it.Changes, it.Ahead = len(r.Files), r.Ahead
 	if r.RemoteURL != "" {
 		it.Browse = browseURL(r.RemoteURL)
 	}
-	if r.HasHead {
-		if out, err := git(p.Dir, "log", "-1", "--format=%cI"); err == nil {
-			it.LastCommit = out
-		}
-	}
+	it.LastCommit = last
 	switch {
 	case secrets > 0:
 		it.State = stateBlocked
@@ -555,6 +546,154 @@ func describeProject(p *LibraryProject, secrets int) LibraryItem {
 		it.State = stateOK
 	}
 	return it
+}
+
+// quickRepo es LoadRepo para la biblioteca: la misma foto (rama, upstream,
+// commits sin subir, archivos cambiados, remoto) con cuatro procesos de git en
+// vez de unos veinte, y tres de ellos en paralelo. En Windows cada git cuesta
+// decenas de milisegundos, y la biblioteca lee todos los proyectos de una.
+// Devuelve también la fecha del último commit. ok es false si dir no es la
+// raíz de un repo con árbol de trabajo.
+func quickRepo(dir string) (r *Repo, lastCommit string, ok bool) {
+	out, err := git(dir, "rev-parse", "--is-bare-repository", "--show-toplevel")
+	lines := strings.Split(out, "\n")
+	if err != nil || len(lines) != 2 || lines[0] != "false" || !samePath(filepath.Clean(lines[1]), dir) {
+		return nil, "", false
+	}
+	r = &Repo{Path: filepath.Clean(lines[1]), Name: filepath.Base(dir)}
+
+	var status, remotes, last string
+	var statusErr error
+	var wg sync.WaitGroup
+	wg.Add(3)
+	go func() {
+		defer wg.Done()
+		// --no-optional-locks: leer no debería pelear por index.lock con quien esté trabajando.
+		status, statusErr = git(dir, "--no-optional-locks", "status", "--porcelain=v2", "--branch", "-z")
+	}()
+	go func() { defer wg.Done(); remotes, _ = git(dir, "remote", "-v") }()
+	go func() { defer wg.Done(); last, _ = git(dir, "log", "-1", "--format=%cI") }()
+	wg.Wait()
+	if statusErr != nil {
+		return nil, "", false
+	}
+	parseStatusV2(r, status)
+	names, urls := parseRemotes(remotes)
+	if r.Remote == "" {
+		r.Remote = chooseRemote(names)
+	}
+	r.RemoteURL = urls[r.Remote]
+	if !r.HasHead {
+		last = ""
+	}
+	return r, last, true
+}
+
+// parseStatusV2 llena r con la salida de `git status --porcelain=v2 --branch -z`.
+func parseStatusV2(r *Repo, out string) {
+	upstream, hasAB := "", false
+	entries := strings.Split(out, "\x00")
+	for i := 0; i < len(entries); i++ {
+		e := entries[i]
+		switch {
+		case strings.HasPrefix(e, "# branch.oid "):
+			r.HasHead = strings.TrimPrefix(e, "# branch.oid ") != "(initial)"
+		case strings.HasPrefix(e, "# branch.head "):
+			if h := strings.TrimPrefix(e, "# branch.head "); h == "(detached)" {
+				r.Detached = true
+			} else {
+				r.Branch = h
+			}
+		case strings.HasPrefix(e, "# branch.upstream "):
+			upstream = strings.TrimPrefix(e, "# branch.upstream ")
+		case strings.HasPrefix(e, "# branch.ab "):
+			// "+3 -1". Solo aparece si el upstream existe de verdad: uno
+			// configurado pero borrado del remoto cuenta como sin upstream,
+			// igual que en LoadRepo.
+			hasAB = true
+			if f := strings.Fields(strings.TrimPrefix(e, "# branch.ab ")); len(f) == 2 {
+				r.Ahead, _ = strconv.Atoi(strings.TrimPrefix(f[0], "+"))
+			}
+		case strings.HasPrefix(e, "# "), e == "":
+		default:
+			fc, renamed := statusV2Entry(e)
+			if renamed && i+1 < len(entries) {
+				i++
+				fc.Origin = entries[i]
+			}
+			r.Files = append(r.Files, fc)
+		}
+	}
+	if hasAB {
+		r.Upstream = upstream
+		r.Remote, _, _ = strings.Cut(upstream, "/")
+	}
+}
+
+// statusV2Entry lee una entrada de archivo de porcelain v2. renamed es true en
+// un rename o copia, donde la ruta vieja viene en la entrada siguiente.
+func statusV2Entry(e string) (fc FileChange, renamed bool) {
+	xy := func(s string) (string, string) {
+		x, y := string(s[0]), string(s[1])
+		if x == "." {
+			x = " "
+		}
+		if y == "." {
+			y = " "
+		}
+		return x, y
+	}
+	// Cuántos campos van antes de la ruta, según el tipo de entrada.
+	before := map[byte]int{'1': 8, '2': 9, 'u': 10}
+	switch {
+	case strings.HasPrefix(e, "? "), strings.HasPrefix(e, "! "):
+		return FileChange{Index: e[:1], Work: e[:1], Path: e[2:]}, false
+	case len(e) > 4 && before[e[0]] > 0:
+		f := strings.SplitN(e, " ", before[e[0]]+1)
+		if len(f) == before[e[0]]+1 {
+			fc.Index, fc.Work = xy(f[1])
+			fc.Path = f[len(f)-1]
+		}
+		return fc, e[0] == '2'
+	}
+	return FileChange{Path: e}, false
+}
+
+// parseRemotes lee `git remote -v`: los nombres en orden y la URL de cada uno
+// (la de fetch, que es la que da `git remote get-url`).
+func parseRemotes(out string) (names []string, urls map[string]string) {
+	urls = map[string]string{}
+	for _, line := range strings.Split(out, "\n") {
+		if f := strings.Fields(line); len(f) == 3 && f[2] == "(fetch)" {
+			if _, seen := urls[f[0]]; !seen {
+				names = append(names, f[0])
+				urls[f[0]] = f[1]
+			}
+		}
+	}
+	return names, urls
+}
+
+// chooseRemote es la regla de defaultRemote sobre una lista ya leída:
+// APUS_REMOTE (y nada más, si está puesta), si no origin, si no el único.
+func chooseRemote(names []string) string {
+	if pref := env("APUS_REMOTE", ""); pref != "" {
+		for _, n := range names {
+			if n == pref {
+				return pref
+			}
+		}
+		return ""
+	}
+	for _, n := range names {
+		if n == "origin" {
+			return n
+		}
+	}
+	if len(names) == 1 {
+		return names[0]
+	}
+	return ""
 }
 
 // Una paleta de colores apagados, que se leen bien con texto blanco encima.
