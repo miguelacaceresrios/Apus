@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 )
@@ -415,5 +416,91 @@ func TestLibraryCLI(t *testing.T) {
 	}
 	if code := cmdLibrary([]string{"add", filepath.Join(tmp, "no-existe")}); code != codeRepo {
 		t.Fatalf("carpeta inexistente: código %d", code)
+	}
+}
+
+// quickRepo tiene que ver lo mismo que LoadRepo: la biblioteca usa la lectura
+// rápida y el resto de apus la completa, y un estado distinto entre las dos
+// sería un "al día" que no lo está.
+func TestQuickRepoIgualALoadRepo(t *testing.T) {
+	tmp := entorno(t)
+	remoto := bare(t, tmp, "remoto.git")
+	otro := bare(t, tmp, "otro.git")
+	dir := carpeta(t, tmp, "proyecto", "a.txt", "b.txt")
+	sh(t, dir, "git", "init", "-q")
+
+	igual := func(paso string) {
+		t.Helper()
+		want, err := LoadRepo(dir)
+		if err != nil {
+			t.Fatalf("%s: LoadRepo: %v", paso, err)
+		}
+		got, last, ok := quickRepo(dir)
+		if !ok {
+			t.Fatalf("%s: quickRepo no lo tomó como repo", paso)
+		}
+		rutas := func(r *Repo) string {
+			var p []string
+			for _, f := range r.Files {
+				p = append(p, f.Index+f.Work+" "+f.Path+" <"+f.Origin)
+			}
+			sort.Strings(p)
+			return strings.Join(p, " | ")
+		}
+		type foto struct {
+			Branch, Upstream, Remote, RemoteURL, Summary, Files string
+			Detached, HasHead                                   bool
+			Ahead                                               int
+		}
+		de := func(r *Repo) foto {
+			return foto{r.Branch, r.Upstream, r.Remote, r.RemoteURL, r.Summary(), rutas(r), r.Detached, r.HasHead, r.Ahead}
+		}
+		if g, w := de(got), de(want); g != w {
+			t.Fatalf("%s:\n quickRepo %+v\n LoadRepo  %+v", paso, g, w)
+		}
+		if want.HasHead != (last != "") {
+			t.Fatalf("%s: último commit %q con HasHead=%v", paso, last, want.HasHead)
+		}
+	}
+
+	igual("vacío, con archivos sin seguir")
+	sh(t, dir, "git", "add", "-A")
+	sh(t, dir, "git", "commit", "-qm", "uno")
+	igual("con un commit y sin remoto")
+	sh(t, dir, "git", "remote", "add", "otro", otro)
+	igual("un solo remoto, que no es origin")
+	sh(t, dir, "git", "remote", "add", "origin", remoto)
+	igual("con origin y la rama sin publicar")
+	t.Setenv("APUS_REMOTE", "no-existe")
+	igual("APUS_REMOTE apunta a un remoto que no está")
+	t.Setenv("APUS_REMOTE", "otro")
+	igual("APUS_REMOTE elige otro")
+	t.Setenv("APUS_REMOTE", "")
+	sh(t, dir, "git", "push", "-qu", "origin", "main")
+	igual("publicada y al día")
+
+	escribir(t, filepath.Join(dir, "c.txt"), []byte("c"))
+	sh(t, dir, "git", "commit", "-qam", "dos", "--allow-empty")
+	escribir(t, filepath.Join(dir, "a.txt"), []byte("cambiado"))
+	escribir(t, filepath.Join(dir, "con espacio.txt"), []byte("x"))
+	sh(t, dir, "git", "mv", "b.txt", "b renombrado.txt")
+	igual("un commit sin subir, un cambio, un rename y archivos nuevos")
+
+	sh(t, dir, "git", "config", "branch.main.merge", "refs/heads/borrada")
+	igual("upstream configurado que ya no existe")
+	sh(t, dir, "git", "config", "branch.main.merge", "refs/heads/main")
+
+	sh(t, dir, "git", "checkout", "-q", "--detach")
+	igual("HEAD suelto")
+
+	sub := filepath.Join(dir, "sub")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, ok := quickRepo(sub); ok {
+		t.Fatal("una subcarpeta de un repo no es la raíz de un repo")
+	}
+	if _, _, ok := quickRepo(t.TempDir()); ok {
+		t.Fatal("una carpeta común no es un repo")
 	}
 }
