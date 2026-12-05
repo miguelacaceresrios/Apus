@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **La ventana se llama Collocalia.** Es el género de las salanganas que anidan en colonia, del latín *collocare*, "acomodar en su lugar": la biblioteca donde viven tus proyectos. El comando sigue siendo `apus`, y la extensión no cambia. Al instalar, el acceso **apus** del menú Inicio y del escritorio pasa a ser **Collocalia** (`collocalia.exe`, el mismo binario); `apusw.exe` sigue estando, para quien ya lo usa. Tiene ícono propio: tres vencejos en bandada, crema sobre el azul verdoso de la salangana (en los tamaños chicos, uno solo).
 - **Tus repos de GitHub** (*Agregar › Tus repos de GitHub…* o `G`): todos los repos de tu cuenta emparejados uno a uno con tus carpetas. Se ve qué está en los dos lados, qué está solo en GitHub (con **Clonar**, que lo clona en tu carpeta de proyectos y lo suma a la biblioteca) y qué está solo en tu máquina (con **Conectar**). Con el token de Ajustes entran también los privados y los de tus organizaciones.
 - **Carpeta de proyectos** (*Ajustes › Carpeta de proyectos*, `~/Proyectos` si no elegís otra): ahí clona apus, y desde ahí podés **Ordenar** el Escritorio, eligiendo qué proyectos mudar, o mudar uno solo desde *Editar*. La biblioteca y el log de apus-guard siguen a la carpeta. Es un renombre dentro del mismo disco, nunca copiar y borrar; no muda worktrees de git ni pisa una carpeta que ya exista.
 - **Buscador rápido** (`Ctrl+K` o `/`): escribís unas letras y saltás a ese proyecto, aunque haya un filtro puesto.

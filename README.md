@@ -12,11 +12,13 @@
 
 Corre en Windows, Linux y macOS. Es un solo binario, sin dependencias más allá de `git`.
 
+**Collocalia** es la ventana de apus: tus proyectos como portadas, para abrirlos, ordenarlos y subirlos. Se llama como el género de las salanganas que anidan en colonia, del latín *collocare*, "acomodar en su lugar". El comando de la terminal sigue siendo `apus`.
+
 La extensión de VS Code, [**Apus affinis**](https://github.com/miguelacaceresrios/apus-affinis), vive en su propio repo. Usa el apus que tengas instalado: le pide `apus --json` para subir sola cuando dejás de tocar el repo y, desde la 2.4, `apus library add` para que los repos que abrís aparezcan en la biblioteca. Cada uno tiene sus versiones; lo que los une es ese contrato.
 
-## La ventana
+## Collocalia, la ventana
 
-La ventana abre en la [biblioteca](#la-biblioteca). Esta otra página, la de **Subir**, aparece cuando hace falta algo que solo se hace acá: conectar a GitHub un proyecto sin remoto, juntar los cambios que GitHub tiene y tu carpeta no, o ver qué encontró apus-guard. Después de una subida limpia vuelve sola a la biblioteca; **← Biblioteca** o `Esc` también vuelven.
+Collocalia abre en la [biblioteca](#la-biblioteca). Esta otra página, la de **Subir**, aparece cuando hace falta algo que solo se hace acá: conectar a GitHub un proyecto sin remoto, juntar los cambios que GitHub tiene y tu carpeta no, o ver qué encontró apus-guard. Después de una subida limpia vuelve sola a la biblioteca; **← Biblioteca** o `Esc` también vuelven.
 
 <p align="center">
   <img src="docs/ventana.png" width="420" alt="Ventana de apus: carpeta, URL del repo y botón Subir">
@@ -125,7 +127,7 @@ Si la carpeta no es un repo, ofrece iniciarla. Si la rama nunca se publicó, hac
 
 Bajá [`apusw.exe`](https://github.com/miguelacaceresrios/Apus/releases/latest/download/apusw.exe) y abrilo. Te pregunta si querés instalarlo. Decí que sí y listo:
 
-- queda en el menú Inicio y en el escritorio, con su ícono;
+- Collocalia queda en el menú Inicio y en el escritorio, con su ícono;
 - `apus` funciona en cualquier terminal nueva;
 - se desinstala desde *Configuración → Aplicaciones instaladas*, como cualquier programa.
 

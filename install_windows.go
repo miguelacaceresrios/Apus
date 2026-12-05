@@ -12,9 +12,10 @@ import (
 	"strings"
 )
 
-// Instalar en Windows es: apus.exe, apusw.exe y aerodramus.exe (los tres, el
-// mismo binario) en %LOCALAPPDATA%\Programs\apus, esa carpeta en el PATH del
-// usuario, accesos en el menú Inicio (y el de apus en el escritorio), y una
+// Instalar en Windows es: apus.exe, apusw.exe, collocalia.exe y aerodramus.exe
+// (los cuatro, el mismo binario) en %LOCALAPPDATA%\Programs\apus, esa carpeta
+// en el PATH del usuario, accesos en el menú Inicio (y el de Collocalia, la
+// ventana, en el escritorio), y una
 // entrada en "Aplicaciones instaladas" para desinstalar. Todo por usuario:
 // no pide permisos de administrador.
 
@@ -70,6 +71,7 @@ const installScript = `
 $ErrorActionPreference = 'Stop'
 $dir = $env:APUS_DIR
 $gui = Join-Path $dir 'apusw.exe'
+$app = Join-Path $dir 'collocalia.exe'
 
 $path = [Environment]::GetEnvironmentVariable('Path', 'User')
 $parts = @($path -split ';' | Where-Object { $_ -ne '' })
@@ -81,16 +83,18 @@ $desktop = [Environment]::GetFolderPath('Desktop')
 $programs = [Environment]::GetFolderPath('Programs')
 $ws = New-Object -ComObject WScript.Shell
 foreach ($folder in @($programs, $desktop)) {
-	$lnk = $ws.CreateShortcut((Join-Path $folder 'apus.lnk'))
-	$lnk.TargetPath = $gui
+	# Hasta la 2.4 el acceso se llamaba apus: ahora la ventana es Collocalia.
+	Remove-Item (Join-Path $folder 'apus.lnk') -Force -ErrorAction SilentlyContinue
+	$lnk = $ws.CreateShortcut((Join-Path $folder 'Collocalia.lnk'))
+	$lnk.TargetPath = $app
 	$lnk.Arguments = 'ui'
 	$lnk.WorkingDirectory = $desktop
-	$lnk.IconLocation = "$gui,0"
-	$lnk.Description = 'Tu carpeta a GitHub, en un paso'
+	$lnk.IconLocation = (Join-Path $dir 'collocalia.ico') + ',0'
+	$lnk.Description = 'Tus proyectos, a mano y al día'
 	$lnk.Save()
 }
 
-# Aerodramus solo va al menú Inicio: en el escritorio alcanza con apus.
+# Aerodramus solo va al menú Inicio: en el escritorio alcanza con Collocalia.
 $lnk = $ws.CreateShortcut((Join-Path $programs 'Aerodramus.lnk'))
 $lnk.TargetPath = Join-Path $dir 'aerodramus.exe'
 $lnk.WorkingDirectory = $desktop
@@ -102,8 +106,8 @@ $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\apus'
 New-Item -Path $key -Force | Out-Null
 $size = [int]((Get-ChildItem $dir -Filter *.exe | Measure-Object Length -Sum).Sum / 1KB)
 $values = @{
-	DisplayName = 'apus'; DisplayVersion = $env:APUS_VERSION; Publisher = 'apus'
-	DisplayIcon = "$gui,0"; InstallLocation = $dir
+	DisplayName = 'Collocalia y apus'; DisplayVersion = $env:APUS_VERSION; Publisher = 'apus'
+	DisplayIcon = (Join-Path $dir 'collocalia.ico'); InstallLocation = $dir
 	UninstallString = '"' + $gui + '" uninstall'
 	QuietUninstallString = '"' + $gui + '" uninstall --yes'
 }
@@ -121,6 +125,7 @@ $path = [Environment]::GetEnvironmentVariable('Path', 'User')
 $parts = @($path -split ';' | Where-Object { $_ -ne '' -and $_ -ne $dir })
 [Environment]::SetEnvironmentVariable('Path', ($parts -join ';'), 'User')
 foreach ($folder in @([Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('Desktop'))) {
+	Remove-Item (Join-Path $folder 'Collocalia.lnk') -Force
 	Remove-Item (Join-Path $folder 'apus.lnk') -Force
 }
 Remove-Item (Join-Path ([Environment]::GetFolderPath('Programs')) 'Aerodramus.lnk') -Force
@@ -149,7 +154,7 @@ func selfPath() (string, error) {
 	return filepath.EvalSymlinks(exe)
 }
 
-// install deja apus instalado y devuelve la ruta de la ventana.
+// install deja apus instalado y devuelve la ruta de la ventana, Collocalia.
 func install() (string, error) {
 	self, err := selfPath()
 	if err != nil {
@@ -161,11 +166,12 @@ func install() (string, error) {
 	}
 	gui := filepath.Join(dir, "apusw.exe")
 	cli := filepath.Join(dir, "apus.exe")
+	app := filepath.Join(dir, "collocalia.exe")
 	aero := filepath.Join(dir, "aerodramus.exe")
 	for _, b := range []struct {
 		path string
 		sub  uint16
-	}{{cli, subsystemConsole}, {gui, subsystemGUI}, {aero, subsystemGUI}} {
+	}{{cli, subsystemConsole}, {gui, subsystemGUI}, {app, subsystemGUI}, {aero, subsystemGUI}} {
 		if samePath(self, b.path) {
 			continue // ya es este mismo
 		}
@@ -173,14 +179,17 @@ func install() (string, error) {
 			return "", err
 		}
 	}
-	// El ícono de Aerodramus, para su acceso: el .exe lleva el de apus.
-	if err := os.WriteFile(filepath.Join(dir, "aerodramus.ico"), aeroIcon, 0o644); err != nil {
-		return "", err
+	// Los íconos de Aerodramus y de Collocalia, para sus accesos: el .exe
+	// lleva el de apus.
+	for name, ico := range map[string][]byte{"aerodramus.ico": aeroIcon, "collocalia.ico": uiIcon} {
+		if err := os.WriteFile(filepath.Join(dir, name), ico, 0o644); err != nil {
+			return "", err
+		}
 	}
 	if err := powershell(installScript, "APUS_DIR="+dir, "APUS_VERSION="+version); err != nil {
 		return "", fmt.Errorf("los binarios quedaron en %s, pero falló el resto: %v", dir, err)
 	}
-	return gui, nil
+	return app, nil
 }
 
 func cmdInstall(args []string) int {
@@ -196,9 +205,9 @@ func cmdInstall(args []string) int {
 		return dieMsg(codeRepo, "no pude instalar apus: "+err.Error(), "")
 	}
 	okMsg("apus " + version + " instalado")
-	note("abrilo desde el menú Inicio o el escritorio, o con 'apus' en una terminal nueva; Aerodramus está en el menú Inicio")
+	note("Collocalia, la ventana, está en el menú Inicio y el escritorio; 'apus' funciona en una terminal nueva; Aerodramus está en el menú Inicio")
 	if guiMode() {
-		notify("apus", "apus quedó instalado.\n\nLo abrís desde el menú Inicio o el escritorio, y 'apus' funciona en cualquier terminal nueva. Aerodramus, para revisar los hallazgos de apus-guard, está en el menú Inicio.")
+		notify("Collocalia", "Collocalia y apus quedaron instalados.\n\nCollocalia, la ventana con tus proyectos, está en el menú Inicio y el escritorio, y 'apus' funciona en cualquier terminal nueva. Aerodramus, para revisar los hallazgos de apus-guard, está en el menú Inicio.")
 		openInstalled(gui)
 	}
 	return codeOK
@@ -240,7 +249,7 @@ func offerInstall() bool {
 		return false
 	}
 	installed := filepath.Join(installDir(), "apus.exe")
-	question := "¿Instalar apus en esta computadora?\n\nQueda en el menú Inicio y en el escritorio, y 'apus' funciona en la terminal. Si decís que no, se abre igual, sin instalar."
+	question := "¿Instalar Collocalia y apus en esta computadora?\n\nCollocalia queda en el menú Inicio y en el escritorio, y 'apus' funciona en la terminal. Si decís que no, se abre igual, sin instalar."
 	if _, err := os.Stat(installed); err == nil {
 		cmd := exec.Command(installed, "version")
 		noConsole(cmd)

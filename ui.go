@@ -22,16 +22,17 @@ import (
 //go:embed ui/index.html
 var uiHTML []byte
 
-// El ícono de la ventana, para la barra de título y la de tareas. Va el .ico,
+// El ícono de la ventana, Collocalia (la bandada sobre azul verdoso; el .exe
+// lleva el de apus), para la barra de título y la de tareas. Va el .ico,
 // con cada tamaño dibujado aparte: si el navegador achica un PNG grande, a
 // 16px queda borroso.
 //
-//go:embed assets/apus.ico
+//go:embed assets/collocalia.ico
 var uiIcon []byte
 
 // El PNG grande es para el menú de aplicaciones de Linux.
 //
-//go:embed assets/apus.png
+//go:embed assets/collocalia.png
 var appIcon []byte
 
 // uiServer es una ventana local: una página servida en 127.0.0.1 que solo
@@ -210,7 +211,7 @@ func cmdUI(args []string) int {
 	// apus abre en la biblioteca; la página de Subir (/) aparece cuando hace
 	// falta: conectar un proyecto sin remoto, un rechazo de GitHub, un secreto.
 	srv.start = "/biblioteca"
-	srv.title, srv.iconPNG = "apus", appIcon
+	srv.title, srv.iconPNG = "Collocalia", appIcon
 	return srv.serve(port, portSet, open, "1280,780", srv.apusRoutes)
 }
 

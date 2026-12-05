@@ -33,17 +33,17 @@ func installPaths() (installFiles, error) {
 		bin:         filepath.Join(home, ".local", "bin", "apus"),
 		desktop:     filepath.Join(data, "applications", "apus.desktop"),
 		aeroDesktop: filepath.Join(data, "applications", "aerodramus.desktop"),
-		icon:        filepath.Join(icons, "apus.png"),
+		icon:        filepath.Join(icons, "collocalia.png"),
 		aeroIcon:    filepath.Join(icons, "aerodramus.png"),
 	}, nil
 }
 
 const desktopEntry = `[Desktop Entry]
 Type=Application
-Name=apus
-Comment=Tu carpeta a GitHub, en un paso
+Name=Collocalia
+Comment=Tus proyectos, a mano y al día
 Exec="{bin}" ui --quit-on-close
-Icon=apus
+Icon=collocalia
 Terminal=false
 Categories=Development;
 `

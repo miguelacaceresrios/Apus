@@ -93,7 +93,7 @@ const usageText = `apus — add + commit + push en un solo vuelo.
 
 USO
   apus [opciones] [mensaje]
-  apus ui [--port N] [--dir RUTA]     ventana: elegís carpeta y URL, y sube todo
+  apus ui [--port N] [--dir RUTA]     abre Collocalia, la ventana: biblioteca y Subir
      --quit-on-close                  se apaga al cerrar la ventana (para atajos)
      --dir                            carpeta donde arranca el selector
   apus status [--json] [--dir RUTA]   estado de tus repos

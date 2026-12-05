@@ -1,10 +1,10 @@
-// icongen genera los íconos de apus y de Aerodramus a partir de assets/apus.svg,
+// icongen genera los íconos de apus, Aerodramus y Collocalia a partir de assets/apus.svg,
 // el logo, sobre un cuadrado de esquinas redondeadas (ver style). Lo rasteriza a mano, sin
 // dependencias: entiende lo que usa el logo (trazos con M, L, H, V, C, Q y Z, y
 // rellenos de color o de degradé lineal).
 //
-//	go run ./tools/icongen                          # assets/{apus,aerodramus}.{ico,png}
-//	go run ./tools/icongen sheet x.png [aerodramus] # hoja con los tamaños chicos ampliados
+//	go run ./tools/icongen                          # assets/{apus,aerodramus,collocalia}.{ico,png}
+//	go run ./tools/icongen sheet x.png [estilo]     # hoja con los tamaños chicos ampliados
 package main
 
 import (
@@ -450,17 +450,34 @@ func mix(a, b [3]float64, t float64) [3]float64 {
 // color y, en los tamaños chicos (la barra de tareas, la de título), como
 // silueta oscura, porque los detalles del plumaje se empastan. Aerodramus, de
 // la misma familia pero al revés: cuadrado café y el ave como silueta crema,
-// siempre, para distinguirla de un vistazo.
+// siempre, para distinguirla de un vistazo. Collocalia, la ventana, es una
+// colonia: tres aves crema sobre el azul verdoso de la salangana; en los
+// tamaños chicos queda la del frente sola, que tres se empastan.
 type style struct {
 	name                string
 	tileTop, tileBottom [3]float64
 	ink                 [3]float64
 	silhouetteMax       int
+	flock               []bird // vacío: una sola ave, ocupando el cuadrado
+	flockMin            int    // desde este tamaño se dibuja la bandada
+}
+
+// bird es un ave de la bandada: dónde va su centro (en fracciones del
+// cuadrado, desde el centro), qué tan grande respecto del ave sola, y cuánto
+// se ve (las de atrás, un poco menos).
+type bird struct {
+	dx, dy, scale, alpha float64
 }
 
 var styles = []style{
 	{name: "apus", tileTop: [3]float64{0xf6, 0xf3, 0xed}, tileBottom: [3]float64{0xe2, 0xda, 0xcd}, ink: [3]float64{0x2a, 0x23, 0x20}, silhouetteMax: 48},
 	{name: "aerodramus", tileTop: [3]float64{0x3b, 0x33, 0x2d}, tileBottom: [3]float64{0x1f, 0x1b, 0x18}, ink: [3]float64{0xed, 0xe8, 0xdf}, silhouetteMax: 1 << 30},
+	{name: "collocalia", tileTop: [3]float64{0x24, 0x5c, 0x66}, tileBottom: [3]float64{0x0e, 0x29, 0x31}, ink: [3]float64{0xf1, 0xec, 0xe2}, silhouetteMax: 1 << 30,
+		flockMin: 64, flock: []bird{
+			{dx: -0.27, dy: 0.17, scale: 0.42, alpha: 0.55},
+			{dx: 0.27, dy: 0.17, scale: 0.42, alpha: 0.55},
+			{dx: 0, dy: -0.08, scale: 0.66, alpha: 1},
+		}},
 }
 
 func styleNamed(name string) (style, bool) {
@@ -488,15 +505,56 @@ func render(lg *logo, size int, st style) *image.RGBA {
 	if size <= 32 {
 		pad = float64(size) * 0.04
 	}
-	scale := (float64(size) - 2*pad) / math.Max(lg.box[2], lg.box[3])
-	offX := pad + ((float64(size)-2*pad)-lg.box[2]*scale)/2 - lg.box[0]*scale
-	offY := pad + ((float64(size)-2*pad)-lg.box[3]*scale)/2 - lg.box[1]*scale
+	base := (float64(size) - 2*pad) / math.Max(lg.box[2], lg.box[3])
 
 	px := make([][3]float64, size*size)
 	for i := range px {
 		x, y := float64(i%size), float64(i/size)
 		px[i] = mix(st.tileTop, st.tileBottom, (x+y)/float64(2*size))
 	}
+	birds := []bird{{scale: 1, alpha: 1}}
+	if len(st.flock) > 0 && size >= st.flockMin {
+		birds = st.flock
+	} else if len(st.flock) > 0 {
+		// sola, el ave del frente ocupa el cuadrado como la de apus
+		birds = []bird{{scale: 1, alpha: 1}}
+	}
+	for _, b := range birds {
+		scale := base * b.scale
+		cx := float64(size)/2 + b.dx*float64(size)
+		cy := float64(size)/2 + b.dy*float64(size)
+		offX := cx - (lg.box[0]+lg.box[2]/2)*scale
+		offY := cy - (lg.box[1]+lg.box[3]/2)*scale
+		drawLogo(lg, px, size, ss, scale, offX, offY, b.alpha, st)
+	}
+
+	img := image.NewRGBA(image.Rect(0, 0, size, size))
+	for i, b := range box {
+		// alfa premultiplicado: el cuadrado manda
+		img.Set(i%size, i/size, color.RGBA{
+			uint8(px[i][0]*b + 0.5), uint8(px[i][1]*b + 0.5), uint8(px[i][2]*b + 0.5), uint8(b*255 + 0.5),
+		})
+	}
+	return img
+}
+
+// drawLogo pinta el ave sobre px, con su escala, su lugar y su opacidad.
+func drawLogo(lg *logo, px [][3]float64, size, ss int, scale, offX, offY, alpha float64, st style) {
+	silhouette := size <= st.silhouetteMax
+	// Como silueta, el ave es una sola forma: se junta la cobertura de todas
+	// sus piezas y se pinta una vez. Con opacidad 1 da lo mismo que pintarlas
+	// una encima de otra; con menos, no deja ver las costuras de adentro.
+	var union []float64
+	if silhouette {
+		union = make([]float64, size*size)
+	}
+	defer func() {
+		for i, u := range union {
+			if u > 0 {
+				px[i] = mix(px[i], st.ink, u*alpha)
+			}
+		}
+	}()
 	for _, sh := range lg.shapes {
 		polys := make([][]pt, len(sh.polys))
 		for j, poly := range sh.polys {
@@ -510,23 +568,14 @@ func render(lg *logo, size int, st style) *image.RGBA {
 			if c <= 0 {
 				continue
 			}
-			v := pt{(float64(i%size) + 0.5 - offX) / scale, (float64(i/size) + 0.5 - offY) / scale}
-			col := st.ink
-			if size > st.silhouetteMax {
-				col = sh.colorAt(v)
+			if silhouette {
+				union[i] = 1 - (1-union[i])*(1-math.Min(1, c))
+				continue
 			}
-			px[i] = mix(px[i], col, math.Min(1, c))
+			v := pt{(float64(i%size) + 0.5 - offX) / scale, (float64(i/size) + 0.5 - offY) / scale}
+			px[i] = mix(px[i], sh.colorAt(v), math.Min(1, c)*alpha)
 		}
 	}
-
-	img := image.NewRGBA(image.Rect(0, 0, size, size))
-	for i, b := range box {
-		// alfa premultiplicado: el cuadrado manda
-		img.Set(i%size, i/size, color.RGBA{
-			uint8(px[i][0]*b + 0.5), uint8(px[i][1]*b + 0.5), uint8(px[i][2]*b + 0.5), uint8(b*255 + 0.5),
-		})
-	}
-	return img
 }
 
 // hoja de contacto: cada tamaño real ampliado a lo bruto, para juzgar cómo
@@ -572,7 +621,7 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	// go run ./tools/icongen sheet x.png [aerodramus]
+	// go run ./tools/icongen sheet x.png [estilo]
 	if len(args) >= 2 && args[0] == "sheet" {
 		st := styles[0]
 		if len(args) == 3 {
