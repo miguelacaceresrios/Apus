@@ -1,7 +1,7 @@
 #!/bin/sh
 # Instala apus en Linux o macOS, en una línea:
 #
-#   curl -fsSL https://raw.githubusercontent.com/miguelacaceresrios/Apus/master/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/miguelacaceresrios/collocalia/master/scripts/install.sh | sh
 #
 # Baja la última versión y corre 'apus install': queda en ~/.local/bin y, en
 # Linux, en el menú de aplicaciones. Para sacarlo: apus uninstall.
@@ -21,7 +21,7 @@ esac
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 echo "Descargando apus ($os/$arch)..."
-curl -fsSL -o "$tmp" "https://github.com/miguelacaceresrios/Apus/releases/latest/download/apus-$os-$arch"
+curl -fsSL -o "$tmp" "https://github.com/miguelacaceresrios/collocalia/releases/latest/download/apus-$os-$arch"
 chmod +x "$tmp"
 # macOS marca lo descargado y Gatekeeper no lo deja abrir: se le saca la marca.
 if [ "$os" = darwin ]; then

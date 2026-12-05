@@ -125,7 +125,7 @@ Si la carpeta no es un repo, ofrece iniciarla. Si la rama nunca se publicó, hac
 
 ### Windows
 
-Bajá [`apusw.exe`](https://github.com/miguelacaceresrios/Apus/releases/latest/download/apusw.exe) y abrilo. Te pregunta si querés instalarlo. Decí que sí y listo:
+Bajá [`apusw.exe`](https://github.com/miguelacaceresrios/collocalia/releases/latest/download/apusw.exe) y abrilo. Te pregunta si querés instalarlo. Decí que sí y listo:
 
 - Collocalia queda en el menú Inicio y en el escritorio, con su ícono;
 - `apus` funciona en cualquier terminal nueva;
@@ -138,13 +138,13 @@ Los binarios no están firmados, así que la primera vez SmartScreen puede frena
 Si preferís la terminal, esto hace lo mismo sin pasar por SmartScreen:
 
 ```powershell
-irm https://raw.githubusercontent.com/miguelacaceresrios/Apus/master/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/miguelacaceresrios/collocalia/master/scripts/install.ps1 | iex
 ```
 
 ### Linux y macOS
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/miguelacaceresrios/Apus/master/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/miguelacaceresrios/collocalia/master/scripts/install.sh | sh
 ```
 
 Queda en `~/.local/bin/apus` y, en Linux, en el menú de aplicaciones con su ícono. Para sacarlo: `apus uninstall`.
@@ -153,15 +153,15 @@ El selector de carpetas usa `zenity` o `kdialog` en Linux, y el nativo en Window
 
 ### A mano
 
-Cada versión trae los binarios en [Releases](https://github.com/miguelacaceresrios/Apus/releases/latest), para Windows (x64 y ARM), Linux y macOS (Intel y Apple Silicon). Cualquiera se instala solo con `apus install`, y cada release trae `SHA256SUMS.txt` para verificar la descarga (`Get-FileHash` en Windows, `sha256sum` en Linux y macOS).
+Cada versión trae los binarios en [Releases](https://github.com/miguelacaceresrios/collocalia/releases/latest), para Windows (x64 y ARM), Linux y macOS (Intel y Apple Silicon). Cualquiera se instala solo con `apus install`, y cada release trae `SHA256SUMS.txt` para verificar la descarga (`Get-FileHash` en Windows, `sha256sum` en Linux y macOS).
 
 ### Compilar
 
 Hace falta [Go 1.26](https://go.dev/dl/).
 
 ```powershell
-git clone https://github.com/miguelacaceresrios/Apus apus
-cd apus
+git clone https://github.com/miguelacaceresrios/collocalia
+cd collocalia
 .\scripts\build.ps1 -Install    # compila e instala esta versión
 ```
 
@@ -172,7 +172,7 @@ En Linux y macOS: `make build && dist/apus install`.
 [`scripts/apus.sh`](scripts/apus.sh) es la versión original: la misma lógica de terminal en un solo archivo, sin ventana.
 
 ```bash
-curl -o ~/.local/bin/apus https://raw.githubusercontent.com/miguelacaceresrios/Apus/master/scripts/apus.sh
+curl -o ~/.local/bin/apus https://raw.githubusercontent.com/miguelacaceresrios/collocalia/master/scripts/apus.sh
 chmod +x ~/.local/bin/apus
 ```
 

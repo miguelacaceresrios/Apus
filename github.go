@@ -403,7 +403,7 @@ jobs:
         run: |
           set -eu
           cd "$RUNNER_TEMP"
-          base="https://github.com/miguelacaceresrios/Apus/releases/download/v$APUS_VERSION"
+          base="https://github.com/miguelacaceresrios/collocalia/releases/download/v$APUS_VERSION"
           curl -fsSLO "$base/apus-linux-amd64"
           curl -fsSLO "$base/SHA256SUMS.txt"
           grep ' apus-linux-amd64$' SHA256SUMS.txt | sha256sum -c -
