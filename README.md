@@ -205,7 +205,7 @@ Variables de entorno, todas opcionales:
 Con `--json`, apus escribe los pasos en stderr como siempre y, al terminar, **una sola línea** en stdout, salga bien o mal:
 
 ```json
-{"apus":"2.4.0","ok":false,"code":3,"reason":"offline",
+{"apus":"2.5.0","ok":false,"code":3,"reason":"offline",
  "summary":"el push falló: main → origin/main",
  "hint":"sin conexión con el remoto: el commit quedó guardado, volvé a correr apus cuando haya conexión",
  "committed":true,"pushed":false,"commit":"a1b2c3d",
