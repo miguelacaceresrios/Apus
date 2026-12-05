@@ -113,6 +113,9 @@ func readLibrary(path string) (*libraryFile, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Editado a mano en Windows (PowerShell 5, algún editor), puede traer BOM:
+	// sigue siendo el mismo JSON y no tiene que darse por roto.
+	data = []byte(strings.TrimPrefix(string(data), "\uFEFF"))
 	if len(strings.TrimSpace(string(data))) == 0 {
 		return lib, nil
 	}

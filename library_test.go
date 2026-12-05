@@ -265,6 +265,22 @@ func TestBibliotecaArchivoRoto(t *testing.T) {
 	}
 }
 
+// Con BOM (como lo guarda PowerShell 5) sigue siendo la misma biblioteca.
+func TestBibliotecaConBOM(t *testing.T) {
+	tmp := entorno(t)
+	dir := carpeta(t, tmp, "Sepia", "a.txt")
+	escribir(t, libraryPath(), []byte("\uFEFF"+`{"version":1,"prefs":{"theme":"select"},"projects":[{"dir":`+strconvQuote(dir)+`}]}`))
+	items, prefs, err := Library()
+	if err != nil || len(items) != 1 || prefs.Theme != "select" {
+		t.Fatalf("con BOM: %v %+v %v", items, prefs, err)
+	}
+	if m, _ := filepath.Glob(filepath.Join(tmp, "library.json.roto-*")); len(m) != 0 {
+		t.Fatal("con BOM no es un archivo roto")
+	}
+}
+
+func strconvQuote(s string) string { b, _ := json.Marshal(s); return string(b) }
+
 func TestGuessLogin(t *testing.T) {
 	items := []LibraryItem{
 		{RemoteURL: "https://github.com/miguel/apus.git"},
