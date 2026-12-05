@@ -46,9 +46,10 @@ type LibraryProject struct {
 // LibraryPrefs es cómo se ve la biblioteca. Es una sola por máquina: el
 // estilo es tuyo, no de cada proyecto.
 type LibraryPrefs struct {
-	Theme      string `json:"theme"`      // lateral, centrado o select
-	Fondo      string `json:"fondo"`      // fluido, solido u oscuro
-	SinReflejo bool   `json:"sinReflejo"` // al revés para que el cero sea "con reflejo"
+	Theme      string `json:"theme"`          // lateral, centrado o select
+	Fondo      string `json:"fondo"`          // fluido, solido u oscuro
+	SinReflejo bool   `json:"sinReflejo"`     // al revés para que el cero sea "con reflejo"
+	Home       string `json:"home,omitempty"` // la carpeta de proyectos; vacía es ~/Proyectos
 }
 
 type libraryFile struct {
@@ -263,6 +264,7 @@ var hexColor = regexp.MustCompile(`^#[0-9a-f]{6}$`)
 func SetPrefs(p LibraryPrefs) (LibraryPrefs, error) {
 	p = normalPrefs(p)
 	err := withLibrary(func(lib *libraryFile) error {
+		p.Home = lib.Prefs.Home // la carpeta se cambia con SetHome, no con el estilo
 		lib.Prefs = p
 		return nil
 	})

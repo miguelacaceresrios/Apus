@@ -51,7 +51,10 @@ Tus proyectos como portadas, para subir cualquiera sin volver a elegir la carpet
 - **La portada** sale del propio proyecto, sin bajar nada de internet: `.apus/cover.*`, `cover.*`, `icon.*`, `assets/icon.*`, `logo.*` y parecidos, el ícono de `project.godot`, o la primera imagen local del README. Si no tiene, va su color. Para elegir otra, soltá una imagen sobre la portada: apus guarda una copia aparte y nunca escribe en el proyecto.
 - **El estado** se lee de git cada vez: al día, cambios sin subir, sin remoto, o bloqueado si apus-guard tiene un secreto crítico pendiente en el log.
 - **Subir** (`Enter`) es el mismo vuelo de la ventana, al remoto que ya tiene el proyecto. Si no tiene remoto, si GitHub tiene cambios que el proyecto no tiene, o si apus-guard encuentra un secreto, te lleva a la página de Subir con la carpeta puesta y te dice por qué. `C` lo abre en VS Code, `L` muestra lo que corrió git.
-- **Tres estilos**, arriba a la derecha o en **Ajustes** (`,`): *Lateral*, la fila en perspectiva; *Centrado*, el foco al medio con reflejo, y fondo fluido, sólido u oscuro; *Select*, una pantalla de selección con kanji y caja de diálogo.
+- **Tres estilos**, en **Ajustes** (`,`): *Vitrina*, las portadas en fila, como cajas en un estante; *Escenario*, una al frente con su reflejo, y fondo fluido, sólido u oscuro; *Arcade*, una pantalla de selección con kanji y caja de diálogo. Lo que elegís queda guardado.
+- **Tus repos de GitHub** (`G`): cada repo de tu cuenta al lado de su carpeta. Lo que está solo en GitHub se clona con un clic; lo que está solo en tu máquina se conecta. Sin token, solo se ven los repos públicos.
+- **Carpeta de proyectos** (`~/Proyectos`, se cambia en Ajustes): ahí clona apus, y ahí podés mudar los proyectos sueltos por el Escritorio con *Ajustes › Ordenar* o *Editar › Mudar*. La biblioteca y apus-guard siguen a la carpeta.
+- **Buscador rápido** (`Ctrl+K` o `/`): unas letras del nombre y `Enter` te lleva a ese proyecto.
 - El avatar es la imagen pública de tu perfil de GitHub: el usuario del token guardado, o si no hay, el dueño que más se repite en los remotos.
 
 Se guarda en `library.json`, al lado del log de apus-guard, con las portadas elegidas en `covers/`. `APUS_LIBRARY` cambia dónde.
@@ -78,7 +81,7 @@ Revisa lo que "Subir" va a mandar: los archivos nuevos y los que cambiaron desde
 
 Desde la terminal: `apus guard` revisa la carpeta actual, y `apus guard --json` devuelve los hallazgos en JSON.
 
-**Issues en GitHub.** En la biblioteca, **Menú › Cuenta de GitHub**, guardá un token con permiso de *Issues* (lectura y escritura). Cuando apus-guard frena una subida a un repo de GitHub, abre un issue por cada hallazgo crítico: archivo, línea, severidad, la línea tapada y qué hacer. Antes de abrirlo se fija si ya hay uno abierto para ese archivo, línea y regla, así no se repite. El token va al llavero del sistema (el Administrador de credenciales en Windows, el Llavero en macOS, Secret Service en Linux): nunca a un archivo, y nunca aparece en la ventana ni en un log.
+**Issues en GitHub.** En la biblioteca, **Ajustes › Cuenta de GitHub**, guardá un token con permiso de *Issues* (lectura y escritura). Cuando apus-guard frena una subida a un repo de GitHub, abre un issue por cada hallazgo crítico: archivo, línea, severidad, la línea tapada y qué hacer. Antes de abrirlo se fija si ya hay uno abierto para ese archivo, línea y regla, así no se repite. El token va al llavero del sistema (el Administrador de credenciales en Windows, el Llavero en macOS, Secret Service en Linux): nunca a un archivo, y nunca aparece en la ventana ni en un log.
 
 **Chequeo en los pull requests.** En **GitHub → Agregar a este repo** (o `apus guard init`), apus deja `.github/workflows/apus-guard.yml` en la carpeta. En cada PR baja la misma versión de apus, verifica su SHA-256 y corre las mismas reglas sobre las líneas que agrega el PR. Comenta cada hallazgo en su línea, como comentario de revisión, y falla el check si hay algo crítico. Para que eso bloquee el merge, pedí el check `apus-guard / guard` en la protección de la rama.
 

@@ -25,6 +25,7 @@ func (s *uiServer) libraryRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/library", s.guard(s.apiLibrary))
 	mux.HandleFunc("/api/library/send", s.guard(s.apiLibrarySend))
 	mux.HandleFunc("/api/library/cover", s.guard(s.apiLibraryCover))
+	mux.HandleFunc("/api/library/github", s.guard(s.apiLibraryGitHub))
 }
 
 type libraryRequest struct {
@@ -33,6 +34,7 @@ type libraryRequest struct {
 	Dirs   []string     `json:"dirs"`
 	Color  string       `json:"color"`
 	Prefs  LibraryPrefs `json:"prefs"`
+	URL    string       `json:"url"`
 }
 
 // apiLibrary: GET devuelve la biblioteca; POST la cambia según action.
@@ -62,6 +64,8 @@ func (s *uiServer) apiLibrary(w http.ResponseWriter, r *http.Request) {
 		}
 	case "add":
 		_, err = AddProject(req.Dir)
+	case "clone":
+		_, err = CloneRepo(req.URL, homeFor())
 	case "pick":
 		start := req.Dir
 		if start == "" && len(s.bases) > 0 {
@@ -70,6 +74,26 @@ func (s *uiServer) apiLibrary(w http.ResponseWriter, r *http.Request) {
 		var dir string
 		if dir, err = pickFolder(start); err == nil && dir != "" {
 			_, err = AddProject(dir)
+		}
+	case "move":
+		var failed []string
+		for _, d := range req.Dirs {
+			if _, e := MoveToHome(d); e != nil {
+				failed = append(failed, e.Error())
+			}
+		}
+		if len(failed) > 0 {
+			err = errors.New(strings.Join(failed, "; "))
+		}
+	case "pick-home":
+		var dir string
+		if dir, err = pickFolder(homeFor()); err == nil && dir != "" {
+			err = SetHome(dir)
+		}
+	case "open-home":
+		home := homeFor()
+		if err = os.MkdirAll(home, 0o755); err == nil {
+			err = openFolder(home)
 		}
 	case "remove":
 		err = RemoveProject(req.Dir)
@@ -137,7 +161,7 @@ func (s *uiServer) writeLibrary(w http.ResponseWriter) {
 		avatar = "https://github.com/" + login + ".png?size=160"
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"projects": items, "prefs": prefs, "login": login, "avatar": avatar, "file": libraryPath(),
+		"projects": items, "prefs": prefs, "home": projectsHome(prefs), "login": login, "avatar": avatar, "file": libraryPath(),
 	})
 }
 
@@ -260,14 +284,28 @@ func (s *uiServer) libraryOpen(dir string, code bool) error {
 		}
 		return errors.New("no encontré VS Code: instalalo o agregá 'code' al PATH")
 	}
+	return openFolder(p.Dir)
+}
+
+// homeFor es la carpeta de proyectos según lo guardado en la biblioteca.
+func homeFor() string {
+	lib, err := loadLibrary()
+	if err != nil {
+		return defaultHome()
+	}
+	return projectsHome(lib.Prefs)
+}
+
+// openFolder abre una carpeta en el explorador del sistema.
+func openFolder(dir string) error {
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "windows":
-		cmd = exec.Command("explorer", p.Dir)
+		cmd = exec.Command("explorer", dir)
 	case "darwin":
-		cmd = exec.Command("open", p.Dir)
+		cmd = exec.Command("open", dir)
 	default:
-		cmd = exec.Command("xdg-open", p.Dir)
+		cmd = exec.Command("xdg-open", dir)
 	}
 	noConsole(cmd)
 	if err := cmd.Start(); err != nil {

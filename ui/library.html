@@ -18,7 +18,7 @@
 	--mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
 	--ok: #3fbf5a; --pend: #f0a500; --block: #ff5a4d; --none: #9aa3ad; --missing: #6b7280;
 	--accent: #1f6f5c;
-	--ease: cubic-bezier(.2, .8, .2, 1);
+	--ease: cubic-bezier(.22, 1, .36, 1);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
@@ -44,15 +44,8 @@ button { font: inherit; color: inherit; }
 .tool { height: 34px; padding: 0 12px; border: 1.5px solid currentColor; border-radius: 3px; background: transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font: 600 13px var(--text); opacity: .85; }
 .tool:hover { opacity: 1; }
 #tools { align-items: center; gap: 14px; }
-#styleSw { display: flex; }
-#styleSw .tool { border-radius: 0; margin-left: -1.5px; }
-#styleSw .tool:first-child { border-radius: 3px 0 0 3px; margin-left: 0; }
-#styleSw .tool:last-child { border-radius: 0 3px 3px 0; }
-#styleSw .tool[aria-pressed="true"] { background: #fff; color: #111; border-color: #fff; opacity: 1; }
-.t-select #styleSw .tool { border-radius: 0; margin-left: 4px; }
-.t-select #styleSw .tool[aria-pressed="true"] { background: #111; color: #efe9dc; border-color: #111; }
 #menuWrap { position: relative; }
-#menuList { position: absolute; right: 0; top: calc(100% + 6px); min-width: 220px; z-index: 90; display: flex; flex-direction: column; padding: 6px; background: #141414; color: #fff; border: 1px solid rgba(255,255,255,.15); border-radius: 4px; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+#menuList { position: absolute; right: 0; top: calc(100% + 6px); min-width: 270px; z-index: 90; display: flex; flex-direction: column; padding: 6px; background: #141414; color: #fff; border: 1px solid rgba(255,255,255,.15); border-radius: 4px; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
 #menuList[hidden] { display: none; }
 #menuList button { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 10px; border: 0; border-radius: 3px; background: none; cursor: pointer; font: 600 13px var(--text); text-align: left; }
 #menuList button:hover, #menuList button:focus-visible { background: rgba(255,255,255,.1); }
@@ -68,8 +61,14 @@ button { font: inherit; color: inherit; }
 .flt[aria-pressed="true"] { opacity: 1; border-bottom-color: currentColor; }
 
 /* ── portadas ──────────────────────────────────────────────────── */
-.card { position: absolute; padding: 0; border: 0; background: transparent; cursor: pointer; text-align: left;
-	transition: left .45s var(--ease), top .45s var(--ease), width .45s var(--ease), height .45s var(--ease), transform .45s var(--ease), opacity .35s, filter .35s; }
+.card { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: transparent; cursor: pointer; text-align: left;
+	/* Se mueve y se achica solo con transform: lo hace la placa de video, sin
+	   recalcular el diseño en cada cuadro como pasaba con left/top/width/height. */
+	transform-origin: 0 0; will-change: transform;
+	transition: transform .5s var(--ease), opacity .35s ease, filter .3s ease; }
+.card:not(.on):hover { filter: brightness(1.1); }
+.t-centrado .card:not(.on):hover { filter: brightness(.9); }
+@media (prefers-reduced-motion: reduce) { .card { transition: opacity .2s; } }
 .card .box { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
 .card .art { position: relative; flex: 1; overflow: hidden; background: var(--c); }
 .card .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -77,7 +76,6 @@ button { font: inherit; color: inherit; }
 .card .refl { position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; height: 22%; pointer-events: none;
 	background: linear-gradient(to bottom, color-mix(in srgb, var(--c) 40%, transparent), transparent); }
 .card.drop .box { outline: 3px dashed #fff; outline-offset: 4px; }
-.mono { position: absolute; font-weight: 900; line-height: 1; color: rgba(255,255,255,.92); font-family: var(--display); }
 
 /* lateral */
 .t-lateral #bg { background-color: var(--accent2); }
@@ -88,11 +86,10 @@ button { font: inherit; color: inherit; }
 .t-lateral .card .refl { display: none; }
 .t-lateral .card .art img.contain { padding: 34% 16% 10%; }
 .t-lateral .card .box { background: #fff; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
-.t-lateral .card .head { height: 28px; flex: none; background: #e9e9e6; border-bottom: 3px solid var(--c); display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font: 600 11px var(--mono); color: #222; white-space: nowrap; overflow: hidden; }
-.t-lateral .card .mono { right: -4%; bottom: -14%; font-size: 13em; color: rgba(0,0,0,.16); }
+.t-lateral .card .head { height: 28px; flex: none; background: #e9e9e6; border-bottom: 1px solid rgba(0,0,0,.08); display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font: 600 11px var(--mono); color: #222; white-space: nowrap; overflow: hidden; }
 .t-lateral .card .title { position: absolute; left: 7%; top: 6%; right: 7%; font: 900 2.6em/0.95 var(--display); letter-spacing: -.01em; text-shadow: 0 1px 12px rgba(0,0,0,.25); word-break: break-word; }
-.t-lateral .card .foot { height: 34px; flex: none; background: #141414; border-top: 4px solid var(--s); display: flex; align-items: center; gap: 9px; padding: 0 12px; font: 600 11px var(--mono); white-space: nowrap; overflow: hidden; }
-.t-lateral .card .foot i { width: 9px; height: 9px; background: var(--s); flex: none; }
+.t-lateral .card .foot { height: 34px; flex: none; background: #141414; display: flex; align-items: center; gap: 9px; padding: 0 12px; font: 600 11px var(--mono); white-space: nowrap; overflow: hidden; }
+.t-lateral .card .foot i { width: 7px; height: 7px; border-radius: 50%; background: var(--s); flex: none; }
 .t-lateral #info, .t-lateral #keys { color: #1a1a1a; }
 .t-lateral #top { color: #fff; }
 
@@ -100,11 +97,13 @@ button { font: inherit; color: inherit; }
 .t-centrado .card .box { border: 4px solid var(--c); box-shadow: 0 14px 30px rgba(0,0,0,.45); }
 .t-centrado .card.on .box { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.35), 0 24px 60px rgba(0,0,0,.55); }
 .t-centrado .card:not(.on) { filter: brightness(.72); }
-.t-centrado .card .line { height: 4px; flex: none; background: var(--s); }
+.card .badge { position: absolute; top: 10px; right: 10px; z-index: 2; transform: scale(var(--k, 1)); transform-origin: top right; transition: transform .5s var(--ease); min-width: 24px; height: 24px; padding: 0 8px; box-sizing: border-box; border-radius: 12px; background: #fff; color: #111; font: 700 12px/24px var(--text); text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+.card .badge.block { background: var(--block); color: #fff; }
+.steps[hidden] { display: none; }
 .t-centrado.no-refl .card .refl { display: none; }
 .t-centrado .card .art { container-type: size; }
-.t-centrado .card .mono { left: 0; right: 0; top: 14%; text-align: center; font-size: 52cqh; color: rgba(255,255,255,.22); }
-.t-centrado .card .cname { position: absolute; left: 8%; right: 8%; bottom: 8%; font: 800 clamp(13px, 10cqw, 24px)/1.05 var(--display); color: #fff; overflow-wrap: anywhere; text-shadow: 0 1px 8px rgba(0,0,0,.3); }
+.t-centrado .card .cname { position: absolute; left: 9%; right: 9%; bottom: 9%; display: flex; flex-direction: column; gap: 6px; font: 800 clamp(16px, 13cqw, 34px)/1.02 var(--display); letter-spacing: -.01em; color: #fff; overflow-wrap: anywhere; text-shadow: 0 1px 10px rgba(0,0,0,.25); }
+.t-centrado .card .cname small { font: 600 clamp(10px, 5cqw, 13px) var(--text); letter-spacing: .02em; opacity: .75; }
 /* Las de atrás se superponen: sus títulos y etiquetas quedarían cortados. */
 .t-lateral .card:not(.on) .title, .t-lateral .card:not(.on) .foot span { visibility: hidden; }
 
@@ -135,7 +134,6 @@ button { font: inherit; color: inherit; }
 #title { display: none; position: absolute; left: 0; top: 100px; align-items: center; z-index: 70; }
 #title div { background: #111; color: #efe9dc; padding: 10px 40px 10px 4vw; clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); display: flex; align-items: baseline; gap: 16px; }
 #title b { font: 900 30px/1 var(--display); letter-spacing: .02em; }
-#title span { font: 700 15px var(--jp); color: #e2334e; }
 #title #filters { margin: 0 0 0 26px; gap: 18px; }
 #title .flt { color: #efe9dc; font-size: 13px; }
 
@@ -150,8 +148,9 @@ button { font: inherit; color: inherit; }
 #info { position: absolute; z-index: 60; display: flex; flex-direction: column; gap: 10px; }
 #info .name { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
 #info .name b { font: 900 27px var(--display); }
-#info .state { font: 700 13px var(--mono); }
-#info .meta { font: 13px var(--mono); opacity: .8; display: flex; gap: 22px; flex-wrap: wrap; }
+#info .state { font: 500 15px var(--text); opacity: .7; }
+#info .meta { font: 13px var(--text); opacity: .75; display: flex; gap: 6px 18px; flex-wrap: wrap; }
+#info .meta span + span::before { content: "·"; margin-right: 18px; opacity: .6; }
 #info .say { font: 500 15px var(--jp); }
 .t-lateral #info { left: 4vw; right: 4vw; top: 68vh; }
 .t-centrado #info { left: 6vw; right: 6vw; top: calc(50vh + 21vh + 8vh); align-items: center; text-align: center; }
@@ -185,6 +184,7 @@ button { font: inherit; color: inherit; }
 /* ── atajos ─────────────────────────────────────────────────────── */
 #keys { position: absolute; left: 4vw; right: 4vw; bottom: 22px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; z-index: 60; }
 .t-lateral #keys, .t-select #keys { justify-content: flex-start; }
+.t-lateral #keys { bottom: auto; }
 .act { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border: 1.5px solid currentColor; border-radius: 4px; background: transparent; color: inherit; font: 600 13px var(--text); text-decoration: none; cursor: pointer; opacity: .78; transition: opacity .15s, background .15s; }
 .act:hover:not(:disabled) { opacity: 1; }
 .act:disabled { cursor: default; }
@@ -192,7 +192,6 @@ button { font: inherit; color: inherit; }
 .act.primary.done { background: transparent; color: var(--ok); border-color: currentColor; }
 .act.primary.warn { background: var(--block); border-color: var(--block); color: #fff; }
 .act.primary.busy { opacity: .7; }
-.act .jp { font: 700 12px var(--jp); opacity: .8; }
 .t-lateral .act.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
 .t-lateral .act.primary.done { background: transparent; color: #1f8a3a; border-color: currentColor; }
 .t-select .act { border-radius: 0; transform: skewX(-10deg); font-family: var(--jp); border-color: #111; color: #111; opacity: .85; }
@@ -204,6 +203,30 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 /* ── paneles ───────────────────────────────────────────────────── */
 .panel { position: fixed; z-index: 100; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); background: #15171c; color: #eee; padding: 26px 24px; overflow: auto; box-shadow: -20px 0 60px rgba(0,0,0,.45); font: 14px/1.5 var(--text); user-select: text; }
 .panel[hidden] { display: none; }
+.panel.wide { width: min(560px, 94vw); }
+.search { width: 100%; box-sizing: border-box; height: 38px; margin: 14px 0 4px; padding: 0 12px; border: 1.5px solid #3a3d45; border-radius: 4px; background: #0f1115; color: #eee; font: 14px var(--text); }
+.search:focus { outline: none; border-color: #fff; }
+#ghList h3 { display: flex; justify-content: space-between; }
+#ghList h3 span { opacity: .7; }
+.gh { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #262930; }
+.gh b { font: 600 14px var(--text); overflow-wrap: anywhere; }
+.gh b.go { cursor: pointer; }
+.gh b.go:hover { text-decoration: underline; }
+.gh small { grid-column: 1; font: 12px var(--text); opacity: .6; overflow-wrap: anywhere; }
+.gh .btn { grid-row: 1 / span 2; grid-column: 2; }
+.gh .tag { font: 600 11px var(--text); opacity: .7; margin-left: 6px; }
+#finder { position: fixed; inset: 0; z-index: 120; background: rgba(5,6,10,.45); display: flex; justify-content: center; align-items: flex-start; padding-top: 14vh; }
+#finder[hidden] { display: none; }
+#finder .box { width: min(560px, 92vw); background: #15171c; color: #eee; border: 1px solid #2c3038; border-radius: 8px; box-shadow: 0 30px 80px rgba(0,0,0,.5); overflow: hidden; }
+#finderInput { width: 100%; box-sizing: border-box; height: 52px; padding: 0 18px; border: 0; border-bottom: 1px solid #2c3038; background: transparent; color: #fff; font: 17px var(--text); }
+#finderInput:focus { outline: none; }
+#finderList { list-style: none; margin: 0; padding: 6px; max-height: 46vh; overflow: auto; }
+#finderList li { display: flex; align-items: baseline; gap: 10px; padding: 9px 12px; border-radius: 5px; cursor: pointer; }
+#finderList li[aria-selected="true"] { background: #262a33; }
+#finderList li b { font: 600 15px var(--text); }
+#finderList li mark { background: none; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+#finderList li span { margin-left: auto; font: 12px var(--text); opacity: .6; white-space: nowrap; }
+#finder .hint { margin: 0; padding: 8px 18px 10px; font: 12px var(--text); opacity: .5; border-top: 1px solid #2c3038; }
 .panel h2 { margin: 0 0 4px; font: 700 18px var(--display); }
 .panel h3 { margin: 22px 0 8px; font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; opacity: .6; }
 .panel p { margin: 6px 0; opacity: .8; }
@@ -212,6 +235,31 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 .opt { padding: 10px 8px; border: 1.5px solid #3a3d45; border-radius: 3px; background: transparent; cursor: pointer; text-align: left; font: 600 13px var(--text); }
 .opt small { display: block; font: 11px var(--mono); opacity: .6; margin-top: 2px; }
 .opt[aria-pressed="true"] { border-color: #fff; }
+.themes { display: flex; flex-direction: column; gap: 8px; }
+.opt.theme { display: grid; grid-template-columns: 92px 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; padding: 10px; }
+.opt.theme b { font: 700 15px var(--display); align-self: end; }
+.opt.theme small { font: 12px var(--text); opacity: .65; margin: 0; align-self: start; }
+.thumb { grid-row: span 2; position: relative; width: 92px; height: 56px; border-radius: 3px; overflow: hidden; }
+.thumb i { position: absolute; display: block; }
+.th-lateral { background: linear-gradient(#3f7d4f 0 64%, #e9e9e4 64%); }
+.th-lateral i { width: 18px; height: 26px; top: 10px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.3); transform-origin: left center; }
+.th-lateral i:nth-child(1) { left: 8px; width: 22px; height: 32px; top: 7px; }
+.th-lateral i:nth-child(2) { left: 36px; transform: scale(.8) perspective(60px) rotateY(-30deg); }
+.th-lateral i:nth-child(3) { left: 52px; transform: scale(.7) perspective(60px) rotateY(-30deg); }
+.th-lateral i:nth-child(4) { left: 66px; transform: scale(.6) perspective(60px) rotateY(-30deg); }
+.th-centrado { background: radial-gradient(60% 70% at 50% 30%, #5b2f6a, #0b0d12); }
+.th-centrado i { top: 15px; width: 14px; height: 20px; background: #6d4a8a; box-shadow: 0 14px 0 -6px rgba(109,74,138,.35); }
+.th-centrado i:nth-child(1) { left: 33px; top: 9px; width: 26px; height: 32px; background: #e9e4f0; outline: 2px solid #fff; box-shadow: 0 18px 0 -8px rgba(255,255,255,.18); z-index: 1; }
+.th-centrado i:nth-child(2) { left: 14px; }
+.th-centrado i:nth-child(3) { left: 64px; }
+.th-centrado i:nth-child(4) { display: none; }
+.th-select { background: #efe9dc radial-gradient(rgba(0,0,0,.12) .8px, transparent 1px) 0 0 / 5px 5px; }
+.th-select::before { content: ""; position: absolute; left: -10px; right: -10px; top: 24px; height: 14px; background: #c8102e; transform: rotate(-8deg); border-bottom: 3px solid #111; }
+.th-select i { top: 12px; width: 14px; height: 22px; background: #2f45b0; clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); }
+.th-select i:nth-child(1) { left: 26px; top: 6px; width: 22px; height: 32px; background: #111; }
+.th-select i:nth-child(2) { left: 52px; top: 10px; background: #1f6f5c; }
+.th-select i:nth-child(3) { left: 68px; top: 7px; background: #c98a00; }
+.th-select i:nth-child(4) { left: 8px; top: 16px; }
 .btn { height: 34px; padding: 0 12px; border: 1.5px solid #3a3d45; border-radius: 3px; background: transparent; cursor: pointer; font: 600 13px var(--text); }
 .btn:hover { border-color: #888; }
 .btn:disabled { opacity: .4; cursor: default; }
@@ -228,10 +276,10 @@ code, .path { font: 12px var(--mono); word-break: break-all; }
 #empty[hidden] { display: none; }
 #empty b { font: 900 30px var(--display); }
 #empty p { margin: 0; opacity: .75; max-width: 460px; }
-#scanList label { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; padding: 9px 0; border-bottom: 1px solid #262930; cursor: pointer; }
-#scanList label input { grid-row: span 2; margin-top: 3px; }
-#scanList b { font: 600 14px var(--text); }
-#scanList small { font: 11px var(--mono); opacity: .6; word-break: break-all; }
+#scanList label, #tidyList label { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; padding: 9px 0; border-bottom: 1px solid #262930; cursor: pointer; }
+#scanList label input, #tidyList label input { grid-row: span 2; margin-top: 3px; }
+#scanList b, #tidyList b { font: 600 14px var(--text); }
+#scanList small, #tidyList small { font: 11px var(--mono); opacity: .6; word-break: break-all; }
 #scanList .had { opacity: .45; }
 #toast { position: fixed; left: 50%; top: 96px; transform: translateX(-50%); background: #111; color: #fff; padding: 10px 16px; border-left: 4px solid var(--block); font: 13px var(--text); z-index: 120; max-width: 80vw; }
 #toast[hidden] { display: none; }
@@ -241,7 +289,7 @@ code, .path { font: 12px var(--mono); word-break: break-all; }
 <body>
 <div id="stage">
 	<div id="bg"></div><div id="bg2"></div><div id="wm" aria-hidden="true"></div>
-	<div id="title"><div><b>PROJECT SELECT</b><span>プロジェクト選択</span></div></div>
+	<div id="title"><div><b>PROJECT SELECT</b></div></div>
 
 	<div id="top">
 		<div>
@@ -253,16 +301,15 @@ code, .path { font: 12px var(--mono); word-break: break-all; }
 		</div>
 		<div id="side">
 			<nav id="tools" aria-label="Menú">
-				<div id="styleSw" role="group" aria-label="Estilo"></div>
 				<div id="menuWrap">
-					<button class="tool" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuList">Menú</button>
+					<button class="tool" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuList">Agregar ▾</button>
 					<div id="menuList" hidden>
-						<button type="button" id="scan">Buscar repos <kbd>B</kbd></button>
-						<button type="button" id="add">Agregar carpeta <kbd>A</kbd></button>
-						<button type="button" id="openSettings">Ajustes <kbd>,</kbd></button>
-						<button type="button" id="github" title="Token de GitHub y chequeo en los pull requests">Cuenta de GitHub</button>
+						<button type="button" id="add">Una carpeta… <kbd>A</kbd></button>
+						<button type="button" id="scan">Buscar repos en una carpeta… <kbd>B</kbd></button>
+						<button type="button" id="ghOpen">Tus repos de GitHub… <kbd>G</kbd></button>
 					</div>
 				</div>
+				<button class="tool" id="openSettings" type="button" title="Atajo: ,">Ajustes</button>
 			</nav>
 			<div id="flight" aria-live="polite"></div>
 		</div>
@@ -295,12 +342,28 @@ code, .path { font: 12px var(--mono); word-break: break-all; }
 	</div>
 </div>
 
+<aside class="panel wide" id="ghPanel" hidden aria-label="Tus repos de GitHub">
+	<button class="btn x" data-close>Cerrar</button>
+	<h2>Tus repos de GitHub</h2>
+	<p id="ghWho">Cargando tus repos…</p>
+	<input id="ghFilter" class="search" type="search" placeholder="Buscar por nombre" autocomplete="off" spellcheck="false">
+	<div id="ghList"></div>
+</aside>
+
+<div id="finder" hidden role="dialog" aria-label="Ir a un proyecto">
+	<div class="box">
+		<input id="finderInput" type="search" placeholder="Ir a… (escribí parte del nombre)" autocomplete="off" spellcheck="false">
+		<ul id="finderList" role="listbox"></ul>
+		<p class="hint">↑ ↓ para elegir · Enter para ir · Esc para cerrar</p>
+	</div>
+</div>
+
 <aside class="panel" id="settings" hidden aria-label="Ajustes">
 	<button class="btn x" data-close>Cerrar</button>
 	<h2>Ajustes</h2>
-	<p>Se guardan en esta máquina.</p>
+	<p>Para toda la biblioteca.</p>
 	<h3>Estilo</h3>
-	<div class="opts" id="themes"></div>
+	<div class="themes" id="themes"></div>
 	<div id="fondoBox">
 		<h3>Fondo</h3>
 		<div class="opts" id="fondos"></div>
@@ -309,26 +372,44 @@ code, .path { font: 12px var(--mono); word-break: break-all; }
 		<h3>Piso</h3>
 		<label class="check"><input type="checkbox" id="refl"> Reflejo de las portadas</label>
 	</div>
-
-	<div id="projBox">
-		<h3>Proyecto</h3>
-		<p class="path" id="pPath"></p>
-		<div class="row2" style="margin-top:10px">
-			<input type="color" id="pColor" aria-label="Color del proyecto">
-			<button class="btn" id="pColorAuto">Color automático</button>
-		</div>
-		<p style="margin-top:12px">Portada: soltá una imagen sobre la portada, o elegila acá.</p>
-		<div class="row2">
-			<label class="btn" style="display:inline-flex;align-items:center">Elegir imagen<input type="file" id="pCover" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/x-icon" hidden></label>
-			<button class="btn" id="pCoverReset">Usar la del proyecto</button>
-		</div>
-		<div class="row2" style="margin-top:14px">
-			<button class="btn" id="pFolder">Abrir carpeta</button>
-			<button class="btn danger" id="pRemove">Quitar de la biblioteca</button>
-		</div>
+	<h3>Carpeta de proyectos</h3>
+	<p>Donde apus clona lo que bajás de GitHub, y adonde podés mudar lo que está suelto por el Escritorio.</p>
+	<p class="path" id="homePath"></p>
+	<div class="row2">
+		<button class="btn" id="homeOpen" type="button">Abrir</button>
+		<button class="btn" id="homePick" type="button">Cambiar…</button>
+		<button class="btn" id="tidyBtn" type="button" hidden></button>
 	</div>
+	<h3>GitHub</h3>
+	<p>El token para abrir issues cuando apus-guard frena una subida, y el chequeo en los pull requests.</p>
+	<button class="btn" id="github" type="button">Cuenta de GitHub →</button>
 	<h3>Archivo</h3>
 	<p class="path" id="libFile"></p>
+</aside>
+
+<aside class="panel" id="projPanel" hidden aria-label="Proyecto">
+	<button class="btn x" data-close>Cerrar</button>
+	<h2 id="pName">Proyecto</h2>
+	<p class="path" id="pPath"></p>
+	<h3>Color</h3>
+	<div class="row2">
+		<input type="color" id="pColor" aria-label="Color del proyecto">
+		<button class="btn" id="pColorAuto">Automático</button>
+	</div>
+	<h3>Portada</h3>
+	<p>Soltá una imagen sobre la portada, o elegila acá.</p>
+	<div class="row2">
+		<label class="btn" style="display:inline-flex;align-items:center">Elegir imagen<input type="file" id="pCover" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/x-icon" hidden></label>
+		<button class="btn" id="pCoverReset">Usar la del proyecto</button>
+	</div>
+	<div id="pMoveBox">
+		<h3>Carpeta</h3>
+		<p>Mudala a tu carpeta de proyectos para sacarla del Escritorio. La biblioteca y apus-guard la siguen.</p>
+		<button class="btn" id="pMove" type="button">Mudar a Proyectos</button>
+	</div>
+	<h3>Biblioteca</h3>
+	<button class="btn danger" id="pRemove">Quitar de la biblioteca</button>
+	<p>La carpeta no se toca.</p>
 </aside>
 
 <aside class="panel" id="scanPanel" hidden aria-label="Buscar repos">
@@ -342,6 +423,20 @@ code, .path { font: 12px var(--mono); word-break: break-all; }
 	</div>
 	<div id="scanList"></div>
 	<div class="row2" style="margin-top:16px"><button class="btn" id="scanAdd" style="border-color:#fff">Agregar</button></div>
+</aside>
+
+<aside class="panel" id="tidyPanel" hidden aria-label="Ordenar el Escritorio">
+	<button class="btn x" data-close>Cerrar</button>
+	<h2>Ordenar</h2>
+	<p>Estos proyectos están fuera de tu carpeta de proyectos. Los marcados se mudan a</p>
+	<p class="path" id="tidyHome"></p>
+	<p>Cerrá antes VS Code y las terminales abiertas en ellos. Se mudan dentro del mismo disco y nunca se copian y borran: si uno está en uso, queda donde estaba.</p>
+	<div class="row2" style="margin:12px 0 4px">
+		<button class="btn" id="tidyAll">Marcar todos</button>
+		<button class="btn" id="tidyNone">Ninguno</button>
+	</div>
+	<div id="tidyList"></div>
+	<div class="row2" style="margin-top:16px"><button class="btn" id="tidyGo" style="border-color:#fff">Mudar</button></div>
 </aside>
 
 <aside class="panel" id="log" hidden aria-label="Registro">
@@ -384,21 +479,23 @@ const flights = {};      // dir -> último vuelo de esta sesión
 let selDir = "";         // para no perder el foco al refrescar
 
 const STATES = {
-	ok:      { color: "var(--ok)",      es: "Al día",                    jp: "同期済" },
-	pend:    { color: "var(--pend)",    es: "Cambios sin subir",         jp: "未送信" },
-	block:   { color: "var(--block)",   es: "Bloqueado por apus-guard",  jp: "封鎖" },
-	none:    { color: "var(--none)",    es: "Sin remoto",                jp: "未接続" },
-	missing: { color: "var(--missing)", es: "La carpeta ya no está",     jp: "不在" },
+	ok:      { color: "var(--ok)",      es: "Al día" },
+	pend:    { color: "var(--pend)",    es: "Cambios sin subir" },
+	block:   { color: "var(--block)",   es: "Bloqueado por apus-guard" },
+	none:    { color: "var(--none)",    es: "Sin remoto" },
+	missing: { color: "var(--missing)", es: "La carpeta ya no está" },
 };
 
 const FILTERS = [
 	["all", "Todos"], ["pend", "Con cambios"], ["block", "Bloqueados"], ["none", "Sin remoto"], ["recent", "Recientes"],
 ];
 
+// Los ids quedan como están (son los que guarda library.json); lo que cambia
+// es cómo se llaman en pantalla.
 const THEMES = [
-	["lateral", "Lateral", "perspectiva"],
-	["centrado", "Centrado", "con reflejo"],
-	["select", "Select", "estilo JP"],
+	["lateral", "Vitrina", "En fila, como cajas en un estante."],
+	["centrado", "Escenario", "Una al frente, con su reflejo en el piso."],
+	["select", "Arcade", "Elegí tu proyecto como a un personaje."],
 ];
 const FONDOS = [["fluido", "Fluido"], ["solido", "Sólido"], ["oscuro", "Oscuro"]];
 
@@ -458,14 +555,26 @@ function stateLine(p) {
 	if (p.changes) parts.push(plural(p.changes, "archivo sin subir", "archivos sin subir"));
 	if (p.ahead) parts.push(plural(p.ahead, "commit sin subir", "commits sin subir"));
 	if (p.secrets) parts.push(plural(p.secrets, "secreto pendiente", "secretos pendientes"));
-	if (!parts.length) parts.push(p.state === "none" ? "sin remoto" : "nada para subir");
+	if (!parts.length) parts.push(p.state === "none" ? "sin remoto" : p.state === "pend" ? "la rama no está en GitHub" : "nada para subir");
 	return parts.join(" · ");
+}
+
+// stateLabel es el estado en pocas palabras, en minúscula y sin gritar: lo
+// que de verdad pasa (una rama sin publicar no es "cambios sin subir").
+function stateLabel(p) {
+	switch (p.state) {
+		case "ok": return "al día";
+		case "pend": return p.changes ? "cambios sin subir" : p.ahead ? "commits sin subir" : "rama sin publicar";
+		case "block": return "frenado por apus-guard";
+		case "none": return "sin remoto";
+		default: return "no está la carpeta";
+	}
 }
 
 function say(p) {
 	switch (p.state) {
 		case "ok": return "Todo en orden. Nada que subir por ahora.";
-		case "pend": return stateLine(p) + ". ¿Subir ahora?";
+		case "pend": return p.changes || p.ahead ? stateLine(p) + ". ¿Subir ahora?" : "La rama todavía no está en GitHub. ¿Publicarla?";
 		case "block": return "apus-guard encontró un secreto. Revisalo en Aerodramus.";
 		case "none": return "Este proyecto no tiene remoto. Enter para conectarlo.";
 		default: return "No encuentro la carpeta. Quitala o volvé a agregarla.";
@@ -505,6 +614,30 @@ function artFor(p) {
 	return art;
 }
 
+// patternFor es el fondo de un proyecto sin portada, sacado de su nombre:
+// siempre el mismo para el mismo proyecto y distinto entre proyectos
+// (rayas, puntos, anillos o cuadrícula, con su ángulo y su paso).
+function patternFor(name) {
+	let h = 2166136261;
+	for (const ch of name.toLowerCase()) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+	const pick = (n) => { const v = h % n; h = Math.floor(h / n) + 977; return v; };
+	const ink = "rgba(255,255,255,.08)";
+	const gap = 10 + pick(5) * 4;
+	const ang = [0, 30, 45, 60, 90, 120, 135, 150][pick(8)];
+	const light = "linear-gradient(160deg, rgba(255,255,255,.10), rgba(0,0,0,.22))";
+	let pat;
+	switch (pick(4)) {
+		case 0: pat = "repeating-linear-gradient(" + ang + "deg, " + ink + " 0 2px, transparent 2px " + gap + "px)"; break;
+		case 1: pat = "radial-gradient(" + ink + " 1.6px, transparent 1.9px) 0 0 / " + gap + "px " + gap + "px"; break;
+		case 2: pat = "repeating-radial-gradient(circle at " + ["0% 0%", "100% 0%", "0% 100%", "100% 100%"][pick(4)] + ", " + ink + " 0 2px, transparent 2px " + (gap + 8) + "px)"; break;
+		default: {
+			const g = gap + 10;
+			pat = "linear-gradient(" + ink + " 1px, transparent 1px) 0 0 / " + g + "px " + g + "px, linear-gradient(90deg, " + ink + " 1px, transparent 1px) 0 0 / " + g + "px " + g + "px";
+		}
+	}
+	return light + ", " + pat + ", var(--c)";
+}
+
 function buildCard(p, i) {
 	const b = el("button", { className: "card", type: "button" });
 	b.setAttribute("aria-label", p.name + ", " + STATES[p.state].es);
@@ -515,20 +648,27 @@ function buildCard(p, i) {
 	const theme = prefs.theme;
 	if (theme === "lateral") {
 		box.append(el("div", { className: "head" }, el("span", { textContent: p.lang || "" }), el("span", { textContent: p.branch || "" })));
-		if (!p.cover) art.append(el("span", { className: "mono", textContent: p.name.charAt(0).toUpperCase() }));
+		if (!p.cover) art.style.background = patternFor(p.name);
 		art.append(el("span", { className: "title", textContent: p.name }));
-		box.append(art, el("div", { className: "foot" }, el("i"), el("span", { textContent: STATES[p.state].es.toUpperCase() })));
+		box.append(art, el("div", { className: "foot" }, el("i"), el("span", { textContent: stateLabel(p) })));
 	} else if (theme === "centrado") {
-		// Sin portada, un rectángulo de color no dice de quién es: la inicial y el nombre.
-		if (!p.cover) art.append(el("span", { className: "mono", textContent: p.name.charAt(0).toUpperCase() }), el("span", { className: "cname", textContent: p.name }));
-		box.append(art, el("div", { className: "line" }));
+		// Sin portada, un rectángulo de color no dice de quién es: su patrón y su nombre.
+		if (!p.cover) {
+			art.style.background = patternFor(p.name);
+			art.append(el("span", { className: "cname" }, p.lang ? el("small", { textContent: p.lang }) : "", p.name));
+		}
+		box.append(art);
 	} else {
 		const k = kanji(p.name);
 		b.style.setProperty("--kfs", ["0.6em", "0.6em", "0.33em", "0.23em"][Math.min(k.length, 3)]);
 		art.append(el("span", { className: "no", textContent: "No." + pad(i + 1) }), el("span", { className: "kanji", textContent: k }));
 		box.append(el("div", { className: "shadow" }), art,
-			el("div", { className: "tag" }, el("b", { textContent: p.name }), el("span", { textContent: STATES[p.state].jp + " · " + STATES[p.state].es.toLowerCase() })));
+			el("div", { className: "tag" }, el("b", { textContent: p.name }), el("span", { textContent: stateLabel(p) })));
 	}
+	// Una insignia solo donde hay algo que hacer: cuántos cambios, ↑ si falta
+	// publicar la rama, ! si apus-guard frenó algo. Lo que está al día, limpio.
+	const badge = p.state === "block" ? "!" : p.state === "pend" ? String((p.changes || 0) + (p.ahead || 0) || "↑") : "";
+	if (badge && theme !== "select") art.append(el("span", { className: "badge" + (p.state === "block" ? " block" : ""), textContent: badge }));
 	b.append(box, el("div", { className: "refl" }));
 	// Por carpeta, no por objeto: la carta sobrevive a los refrescos y p queda viejo.
 	b.onclick = () => select(list.findIndex((q) => q.dir === p.dir));
@@ -543,7 +683,7 @@ function buildCard(p, i) {
 // (las ocultas aparecían y se desvanecían, las portadas se volvían a cargar).
 const sigs = new Map(); // dir -> firma con la que se armó su carta
 function cardSig(p, i) {
-	return [prefs.theme, p.name, p.color, p.cover, p.coverRev, p.state, p.lang, p.branch, prefs.theme === "select" ? i : ""].join("|");
+	return [prefs.theme, p.name, p.color, p.cover, p.coverRev, p.state, p.changes, p.ahead, p.lang, p.branch, prefs.theme === "select" ? i : ""].join("|");
 }
 
 function rebuild() {
@@ -551,13 +691,16 @@ function rebuild() {
 	const keep = new Set(), fresh = [];
 	list.forEach((p, i) => {
 		keep.add(p.dir);
-		const sig = cardSig(p, i), old = cards.get(p.dir);
+		const sig = cardSig(p, i);
+		let old = cards.get(p.dir);
 		if (old && sigs.get(p.dir) === sig) return;
+		// Otro estilo es otra caja: la carta aparece en su lugar, sin viajar desde el anterior.
+		if (old && sigs.get(p.dir).split("|")[0] !== prefs.theme) { old.remove(); old = null; }
 		const c = buildCard(p, i);
 		if (old) {
 			// Queda donde estaba la anterior. Solo la posición: el resto del estilo
 			// (--c, --s, --kfs) es de la carta nueva.
-			for (const k of ["left", "top", "width", "height", "transform", "opacity", "zIndex", "fontSize"]) c.style[k] = old.style[k];
+			for (const k of ["width", "height", "transform", "opacity", "zIndex", "fontSize"]) c.style[k] = old.style[k];
 			old.replaceWith(c);
 		} else {
 			c.classList.add("noanim"); // una carta nueva aparece en su lugar, sin volar hasta ahí
@@ -578,14 +721,14 @@ function rebuild() {
 // transformación, ya terminada la animación. Con la perspectiva, una carta
 // girada a la derecha del centro se ve más ancha de lo que da la cuenta: se
 // mide con una carta invisible, sin transición.
-function rightEdge(x, y, w, h, tr) {
+function rightEdge(w, h, tr) {
 	let probe = $("probe");
 	if (!probe || !probe.isConnected) {
 		probe = el("div", { id: "probe", className: "card" });
 		probe.setAttribute("aria-hidden", "true");
 		$("row").append(probe);
 	}
-	Object.assign(probe.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px", transform: tr });
+	Object.assign(probe.style, { width: w + "px", height: h + "px", transform: tr });
 	return probe.getBoundingClientRect().right;
 }
 
@@ -598,11 +741,18 @@ function layout() {
 	// porcentajes solos dejaban la carta encima de los filtros o del título.
 	const topBar = Math.max($("top").getBoundingClientRect().bottom, theme === "select" ? $("title").getBoundingClientRect().bottom : 0);
 	const infoTop = $("info").getBoundingClientRect().top;
+	// La caja de todas las cartas es la de la carta en foco (bw × bh); cada una
+	// se ubica y se achica con transform. Así el cambio de foco anima solo eso.
+	let bw, bh;
+	if (theme === "lateral") { bh = Math.min(H * 0.46, 520, infoTop - 16 - Math.max(H * 0.18, topBar + 16)); bw = bh * 0.79; }
+	else if (theme === "centrado") { bh = Math.min(H * 0.45, 480); bw = bh * 0.73; }
+	else { bh = Math.min(H * 0.44, 480, infoTop - 62 - Math.max(H * 0.22, topBar + 14)); bw = bh * 0.74; }
+	const place = (x, y, w, extra) => "translate(" + x + "px, " + y + "px) scale(" + (w / bw) + ")" + (extra ? " " + extra : "");
 	list.forEach((p, i) => {
 		const c = cards.get(p.dir);
 		if (!c) return;
 		const k = i - sel, a = Math.abs(k);
-		let w, h, x, y, tr = "none", op = 1, z = 50 - a;
+		let w, h, x, y, tr = "none", op = 1, z = 50 - a, extra = 1;
 		if (theme === "lateral") {
 			const y0 = Math.max(H * 0.18, topBar + 16);
 			h = Math.min(H * 0.46, 520, infoTop - 16 - y0); w = h * 0.79;
@@ -614,7 +764,8 @@ function layout() {
 				x = x0 + w + 50 + (k - 1) * (w * 0.37);
 				y += h * (1 - s) * 0.55;
 				tr = "scale(" + s + ") rotateY(-32deg)";
-				if (rightEdge(x, y, w, h, tr) > maxX) op = 0;
+				extra = s;
+				if (rightEdge(bw, bh, place(x, y, w, tr)) > maxX) op = 0;
 			} else { x = -w - 60; op = 0; }
 		} else if (theme === "centrado") {
 			const big = Math.min(H * 0.45, 480);
@@ -632,20 +783,22 @@ function layout() {
 			const big = Math.min(H * 0.44, 480, infoTop - 62 - top);
 			if (k === 0) { h = big; w = h * 0.74; x = W * 0.33; y = top; }
 			else {
-				h = big * 0.62; w = h * 0.71;
+				h = big * 0.62; w = h * 0.74; // la misma proporción que la del foco: se escala sin deformar
 				if (k > 0) { x = W * 0.33 + big * 0.74 + 10 + (k - 1) * (w * 0.97); y = top + big * 0.26 - (k - 1) * 26; }
 				else { x = W * 0.33 - 20 - a * (w * 0.97); y = top + big * 0.38 + (a - 1) * 26; }
 				// Como en el diseño: cuatro cartas a la derecha y dos a la izquierda,
 				// y ninguna cortada contra el borde de la ventana.
 				if (k > 4 || k < -2 || x < minX || x + w > maxX) op = 0;
 			}
-			c.style.fontSize = h + "px";
+			c.style.fontSize = bh + "px";
 		}
 		if (a > 9) op = 0;
 		c.classList.toggle("on", k === 0);
 		c.tabIndex = k === 0 ? 0 : -1;
-		Object.assign(c.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px", transform: tr, opacity: op, zIndex: z, pointerEvents: op ? "" : "none" });
-		if (theme === "lateral") c.style.fontSize = (h / 380 * 14) + "px";
+		Object.assign(c.style, { width: bw + "px", height: bh + "px", transform: place(x, y, w, tr === "none" ? "" : tr), opacity: op, zIndex: z, pointerEvents: op ? "" : "none" });
+		// La insignia se compensa en parte: en una carta chica sigue leyéndose.
+		c.style.setProperty("--k", (1 / Math.pow((w / bw) * extra, 0.7)).toFixed(3));
+		if (theme === "lateral") c.style.fontSize = (bh / 380 * 14) + "px";
 	});
 	paintFocus();
 }
@@ -657,6 +810,10 @@ function paintFocus() {
 	$("info").style.visibility = p ? "visible" : "hidden";
 	$("prev").hidden = $("next").hidden = !p;
 	if (!p) { $("bg").style.background = ""; return; }
+	// Al cambiar de proyecto, la información entra con un fundido corto.
+	if (selDir && selDir !== p.dir && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		$("info").animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.22, 1, .36, 1)" });
+	}
 	selDir = p.dir;
 	root.style.setProperty("--accent", p.color);
 	root.style.setProperty("--accent2", lighten(p.color, 0.12));
@@ -674,13 +831,12 @@ function paintFocus() {
 	$("wm").textContent = prefs.theme === "select" ? kanji(p.name) : "";
 
 	// info
-	const st = STATES[p.state];
 	const info = $("info");
 	info.querySelector(".kan").textContent = kanji(p.name);
 	info.querySelector(".name b").textContent = p.name;
 	const sEl = info.querySelector(".state");
-	sEl.textContent = prefs.theme === "select" ? pad(sel + 1) + " / " + pad(list.length) : st.es.toUpperCase();
-	sEl.style.color = prefs.theme === "select" ? "rgba(239,233,220,.6)" : st.color;
+	sEl.textContent = prefs.theme === "select" ? pad(sel + 1) + " / " + pad(list.length) : stateLabel(p);
+	sEl.style.color = prefs.theme === "select" ? "rgba(239,233,220,.6)" : "";
 	info.querySelector(".say").textContent = "▶ " + say(p);
 	const meta = [stateLine(p)];
 	if (p.branch) meta.push("rama " + p.branch);
@@ -724,7 +880,11 @@ function paintSteps(p) {
 	const sel_ = prefs.theme === "select";
 	const color = ["", "var(--ok)", "var(--pend)", "var(--block)"];
 	const steps = $("info").querySelector(".steps");
+	// El esquema de pasos cuenta una subida: mientras pasa y cómo salió. Sin
+	// subida, la línea de arriba ya dice lo que hay.
+	steps.hidden = busyDir !== p.dir && !(f && f.data);
 	steps.classList.toggle("busy", busyDir === p.dir);
+	requestAnimationFrame(placeKeys);
 	steps.replaceChildren(...names.map((n, i) => {
 		const s = el("span", { className: "step" }, el("i"), el("span", { textContent: sel_ ? pad(i + 1) + " " + n.toUpperCase() : n }));
 		if (marks[i]) {
@@ -753,8 +913,15 @@ function paintTop() {
 	const fl = $("flight");
 	if (busyDir) {
 		const p = all.find((x) => x.dir === busyDir);
-		fl.replaceChildren(el("b", { textContent: (prefs.theme === "select" ? "送信中 " : "Subiendo ") + (p ? p.name : "") + "…" }), el("div", { id: "flightBar" }, el("i")));
+		fl.replaceChildren(el("b", { textContent: "Subiendo " + (p ? p.name : "") + "…" }), el("div", { id: "flightBar" }, el("i")));
 	} else fl.replaceChildren();
+}
+
+// placeKeys: en lateral, la barra de acciones va justo debajo de los datos y
+// no pegada al fondo de la ventana, con un hueco en el medio.
+function placeKeys() {
+	const info = $("info"), keys = $("keys");
+	keys.style.top = prefs.theme === "lateral" ? (info.offsetTop + info.offsetHeight + 26) + "px" : "";
 }
 
 // paintActions es la barra de abajo: lo que se puede hacer con el proyecto
@@ -764,7 +931,6 @@ function paintActions() {
 	const p = list[sel];
 	const bar = $("keys");
 	if (!p) { bar.replaceChildren(); return; }
-	const jp = prefs.theme === "select";
 	const btn = (text, key, fn, cls) => {
 		const b = el("button", { type: "button", className: "act" + (cls ? " " + cls : ""), textContent: text });
 		if (key) b.title = "Atajo: " + key;
@@ -783,7 +949,6 @@ function paintActions() {
 		if (p.ahead) parts.push(p.ahead + (p.ahead === 1 ? " commit" : " commits"));
 		main = btn(parts.length ? "Subir " + parts.join(" y ") : "Publicar la rama", "Enter", send, "primary");
 	}
-	if (jp && !main.disabled) main.prepend(el("span", { className: "jp", textContent: "決定" }));
 	const rest = [
 		btn("VS Code", "C", () => act({ action: "code", dir: p.dir })),
 		btn("Carpeta", "E", () => act({ action: "folder", dir: p.dir })),
@@ -793,7 +958,7 @@ function paintActions() {
 		a.title = "Abre el repo en el navegador";
 		rest.push(a);
 	}
-	rest.push(btn("Log", "L", () => togglePanel("log")));
+	rest.push(btn("Log", "L", () => togglePanel("log")), btn("Editar", "P", () => togglePanel("projPanel")));
 	bar.replaceChildren(main, ...rest);
 }
 
@@ -804,14 +969,10 @@ function applyTheme() {
 	(prefs.theme === "select" ? $("title").firstElementChild : $("me").parentElement).append($("filters"));
 	$("fondoBox").hidden = prefs.theme !== "centrado";
 	$("reflBox").hidden = prefs.theme !== "centrado";
-	$("styleSw").replaceChildren(...THEMES.map(([id, label, sub]) => {
-		const b = el("button", { className: "tool", type: "button", textContent: label, title: "Estilo " + label + " (" + sub + ")" });
-		b.setAttribute("aria-pressed", String(prefs.theme === id));
-		b.onclick = () => savePrefs({ theme: id });
-		return b;
-	}));
 	$("themes").replaceChildren(...THEMES.map(([id, label, sub]) => {
-		const b = el("button", { className: "opt", type: "button" }, label, el("small", { textContent: sub }));
+		const thumb = el("span", { className: "thumb th-" + id }, el("i"), el("i"), el("i"), el("i"));
+		thumb.setAttribute("aria-hidden", "true");
+		const b = el("button", { className: "opt theme", type: "button" }, thumb, el("b", { textContent: label }), el("small", { textContent: sub }));
 		b.setAttribute("aria-pressed", String(prefs.theme === id));
 		b.onclick = () => savePrefs({ theme: id });
 		return b;
@@ -830,10 +991,56 @@ function applyTheme() {
 
 function paintSettingsProject() {
 	const p = list[sel];
-	$("projBox").hidden = !p;
-	if (!p) return;
+	if (!p) { if (!$("projPanel").hidden) togglePanel(""); return; }
+	$("pName").textContent = p.name;
 	$("pPath").textContent = p.dir;
 	$("pColor").value = p.color;
+	$("pMoveBox").hidden = !home || inHome(p.dir) || p.state === "missing";
+	$("pMove").textContent = "Mudar a " + baseName(home);
+}
+
+// ─── carpeta de proyectos ───────────────────────────────────────────────
+
+let home = ""; // la carpeta de proyectos, como la manda apus
+const baseName = (d) => d.split(/[\\/]/).filter(Boolean).pop() || d;
+function inHome(dir) {
+	if (!home) return false;
+	const norm = (d) => d.replace(/[\\/]+$/, "").toLowerCase();
+	const h = norm(home), d = norm(dir);
+	return d === h || d.startsWith(h + "\\") || d.startsWith(h + "/");
+}
+const outside = () => all.filter((p) => p.state !== "missing" && !inHome(p.dir));
+
+function paintHome() {
+	$("homePath").textContent = home;
+	const n = outside().length;
+	$("tidyBtn").hidden = !n;
+	$("tidyBtn").textContent = "Ordenar: " + plural(n, "proyecto afuera", "proyectos afuera");
+}
+
+function openTidy() {
+	$("tidyHome").textContent = home;
+	$("tidyList").replaceChildren(...outside().map((p) => el("label", null,
+		el("input", { type: "checkbox", checked: false, value: p.dir }), // mudar es en serio: se elige uno por uno
+		el("b", { textContent: p.name }), el("small", { textContent: p.dir }))));
+	countTidy();
+	togglePanel("tidyPanel", true);
+}
+function tidyBoxes() { return [...$("tidyList").querySelectorAll("input")]; }
+function countTidy() {
+	const n = tidyBoxes().filter((b) => b.checked).length;
+	$("tidyGo").textContent = n ? "Mudar " + plural(n, "carpeta", "carpetas") : "Mudar";
+	$("tidyGo").disabled = !n;
+}
+
+async function moveHome(dirs) {
+	if (!dirs.length) return false;
+	const what = dirs.length === 1 ? baseName(dirs[0]) : plural(dirs.length, "carpeta", "carpetas");
+	if (!confirm("¿Mudar " + what + " a " + home + "?\n\nCerrá antes VS Code y las terminales abiertas ahí. Los accesos directos a la ubicación vieja dejan de andar.")) return false;
+	try { take(await api("/api/library", { action: "move", dirs })); }
+	catch (e) { toast(e.message); load(true); return false; }
+	toast(what + (dirs.length === 1 ? " quedó" : " quedaron") + " en " + baseName(home) + ".", true);
+	return true;
 }
 
 // ─── acciones ───────────────────────────────────────────────────────────
@@ -883,6 +1090,8 @@ function take(d, force) {
 	const themeChanged = force || (d.prefs && (d.prefs.theme !== prefs.theme || d.prefs.sinReflejo !== prefs.sinReflejo));
 	all = d.projects || [];
 	if (d.prefs) prefs = d.prefs;
+	home = d.home || home;
+	paintHome();
 	$("libFile").textContent = d.file || "";
 	$("login").textContent = d.login || "apus";
 	const av = $("avatar");
@@ -1028,9 +1237,135 @@ $("menuBtn").onclick = (e) => { e.stopPropagation(); toggleMenu(); };
 addEventListener("click", (e) => { if (!e.target.closest("#menuBtn")) toggleMenu(false); });
 
 function togglePanel(id, show) {
-	for (const pid of ["settings", "log", "scanPanel"]) $(pid).hidden = pid === id ? !(show ?? $(pid).hidden) : true;
+	for (const pid of ["settings", "projPanel", "log", "scanPanel", "ghPanel", "tidyPanel"]) $(pid).hidden = pid === id ? !(show ?? $(pid).hidden) : true;
 	if (id === "log" && !$("log").hidden) paintLog();
 }
+
+// ─── tus repos de GitHub ────────────────────────────────────────────────
+
+// La lista Local ↔ GitHub: cada repo de tu cuenta al lado de su carpeta, y
+// lo que está de un solo lado con lo que se puede hacer.
+let ghRows = null, ghBase = "";
+async function openGitHub() {
+	togglePanel("ghPanel", true);
+	$("ghFilter").value = "";
+	if (!ghRows) {
+		$("ghWho").textContent = "Cargando tus repos…";
+		$("ghList").replaceChildren();
+		try {
+			const d = await api("/api/library/github");
+			ghRows = d.rows || [];
+			ghBase = d.base || "";
+			$("ghWho").textContent = (d.login ? d.login + " · " : "") + (d.source === "token"
+				? "con tu token: también los privados y los de tus organizaciones."
+				: "solo los públicos. Guardá un token en Ajustes para ver también los privados.");
+		} catch (e) { $("ghWho").textContent = e.message; return; }
+	}
+	paintGitHub();
+	$("ghFilter").focus();
+}
+
+function paintGitHub() {
+	const q = $("ghFilter").value.trim().toLowerCase();
+	const rows = (ghRows || []).filter((r) => !q || (r.name + " " + (r.repo || "")).toLowerCase().includes(q));
+	const groups = [
+		["En los dos lados", rows.filter((r) => r.repo && r.dir)],
+		["Solo en GitHub", rows.filter((r) => r.repo && !r.dir)],
+		["Solo en esta máquina", rows.filter((r) => !r.repo)],
+	];
+	const go = (dir) => { togglePanel(""); goTo(dir); };
+	$("ghList").replaceChildren(...groups.flatMap(([title, list]) => list.length ? [
+		el("h3", null, title, el("span", { textContent: String(list.length) })),
+		...list.map((r) => {
+			const name = el("b", { textContent: r.repo || r.name, className: r.dir ? "go" : "" });
+			if (r.dir) name.onclick = () => go(r.dir);
+			const tags = [r.private && "privado", r.fork && "fork", r.archived && "archivado"].filter(Boolean);
+			if (tags.length) name.append(el("span", { className: "tag", textContent: tags.join(" · ") }));
+			const sub = r.dir ? r.dir + (r.remote ? " · remoto: " + r.remote : "") : (r.description || (r.pushedAt ? "último push " + ago(r.pushedAt) : ""));
+			let action = null;
+			if (r.repo && !r.dir) {
+				action = el("button", { className: "btn", type: "button", textContent: "Clonar", title: "Se clona en " + ghBase });
+				action.onclick = async () => {
+					action.disabled = true; action.textContent = "Clonando…";
+					if (await act({ action: "clone", url: r.cloneUrl })) { ghRows = null; openGitHub(); toast(r.name + " quedó en la biblioteca.", true); }
+					else { action.disabled = false; action.textContent = "Clonar"; }
+				};
+			} else if (!r.repo && !r.remote) {
+				action = el("button", { className: "btn", type: "button", textContent: "Conectar" });
+				action.onclick = () => { const p = all.find((x) => x.dir === r.dir); if (p) toSubir(p, "remoto"); };
+			}
+			return el("div", { className: "gh" }, name, action, el("small", { textContent: sub }));
+		}),
+	] : []));
+	if (!rows.length) $("ghList").replaceChildren(el("p", { textContent: q ? "Nada coincide con “" + q + "”." : "No hay repos para mostrar." }));
+}
+
+// goTo lleva el foco a un proyecto, sacando el filtro si hace falta.
+function goTo(dir) {
+	if (!list.some((p) => p.dir === dir)) { filter = "all"; applyFilter(); rebuild(); paintTop(); }
+	select(list.findIndex((p) => p.dir === dir));
+}
+
+// ─── buscador rápido ────────────────────────────────────────────────────
+
+// fuzzy: las letras de q en orden dentro del nombre. Puntúa mejor lo que
+// empieza igual y lo que está junto; devuelve las posiciones para marcarlas.
+function fuzzy(q, name) {
+	const n = name.toLowerCase();
+	let at = 0, score = 0, last = -2;
+	const hits = [];
+	for (const ch of q) {
+		const i = n.indexOf(ch, at);
+		if (i < 0) return null;
+		score += i === last + 1 ? 3 : 1;
+		if (i === 0) score += 4;
+		hits.push(i); last = i; at = i + 1;
+	}
+	return { score: score - n.length * 0.01, hits };
+}
+
+let finderSel = 0, finderHits = [];
+function openFinder() {
+	$("finder").hidden = false;
+	$("finderInput").value = "";
+	paintFinder();
+	$("finderInput").focus();
+}
+function closeFinder() { $("finder").hidden = true; }
+function paintFinder() {
+	const q = $("finderInput").value.trim().toLowerCase();
+	finderHits = all.map((p) => ({ p, m: q ? fuzzy(q, p.name) : { score: 0, hits: [] } }))
+		.filter((x) => x.m).sort((a, b) => b.m.score - a.m.score).slice(0, 30);
+	finderSel = Math.min(finderSel, Math.max(0, finderHits.length - 1));
+	if (q) finderSel = 0;
+	$("finderList").replaceChildren(...finderHits.map(({ p, m }, i) => {
+		const name = el("b");
+		const set = new Set(m.hits);
+		[...p.name].forEach((ch, j) => name.append(set.has(j) ? el("mark", { textContent: ch }) : ch));
+		const li = el("li", { role: "option" }, name, el("span", { textContent: [p.lang, stateLabel(p)].filter(Boolean).join(" · ") }));
+		li.setAttribute("aria-selected", String(i === finderSel));
+		li.onclick = () => { closeFinder(); goTo(p.dir); };
+		return li;
+	}));
+}
+$("finderInput").addEventListener("input", paintFinder);
+$("finderInput").addEventListener("keydown", (e) => {
+	if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+		e.preventDefault();
+		finderSel = (finderSel + (e.key === "ArrowDown" ? 1 : -1) + finderHits.length) % Math.max(1, finderHits.length);
+		[...$("finderList").children].forEach((li, i) => li.setAttribute("aria-selected", String(i === finderSel)));
+		$("finderList").children[finderSel]?.scrollIntoView({ block: "nearest" });
+	} else if (e.key === "Enter") {
+		e.preventDefault();
+		const h = finderHits[finderSel];
+		if (h) { closeFinder(); goTo(h.p.dir); }
+	} else if (e.key === "Escape") {
+		e.preventDefault(); e.stopPropagation(); closeFinder();
+	}
+});
+$("finder").addEventListener("click", (e) => { if (e.target === $("finder")) closeFinder(); });
+$("ghFilter").addEventListener("input", paintGitHub);
+$("ghOpen").onclick = openGitHub;
 
 // ─── eventos ────────────────────────────────────────────────────────────
 
@@ -1046,13 +1381,24 @@ $("pColor").onchange = () => list[sel] && act({ action: "color", dir: list[sel].
 $("pColorAuto").onclick = () => list[sel] && act({ action: "color", dir: list[sel].dir, color: "" });
 $("pCover").onchange = () => { if (list[sel]) dropCover(list[sel], $("pCover").files[0]); $("pCover").value = ""; };
 $("pCoverReset").onclick = () => list[sel] && act({ action: "reset-cover", dir: list[sel].dir });
-$("pFolder").onclick = () => list[sel] && act({ action: "folder", dir: list[sel].dir });
+$("homeOpen").onclick = () => act({ action: "open-home" });
+$("homePick").onclick = () => act({ action: "pick-home" });
+$("tidyBtn").onclick = openTidy;
+$("tidyList").addEventListener("change", countTidy);
+$("tidyAll").onclick = () => { tidyBoxes().forEach((b) => { b.checked = true; }); countTidy(); };
+$("tidyNone").onclick = () => { tidyBoxes().forEach((b) => { b.checked = false; }); countTidy(); };
+$("tidyGo").onclick = async () => {
+	if (await moveHome(tidyBoxes().filter((b) => b.checked).map((b) => b.value))) togglePanel("");
+};
+$("pMove").onclick = () => { const p = list[sel]; if (p) moveHome([p.dir]); };
 $("pRemove").onclick = () => {
 	const p = list[sel];
 	if (p && confirm("¿Quitar " + p.name + " de la biblioteca?\n\nLa carpeta no se toca.")) act({ action: "remove", dir: p.dir });
 };
 
 addEventListener("keydown", (e) => {
+	if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); openFinder(); return; }
+	if (!$("finder").hidden) return;
 	if (e.target.closest && e.target.closest("input, textarea, .panel")) {
 		if (e.key === "Escape") togglePanel("");
 		return;
@@ -1070,6 +1416,9 @@ addEventListener("keydown", (e) => {
 		case "c": case "C": if (p) act({ action: "code", dir: p.dir }); break;
 		case "e": case "E": if (p) act({ action: "folder", dir: p.dir }); break;
 		case "l": case "L": togglePanel("log"); break;
+		case "p": case "P": togglePanel("projPanel"); break;
+		case "g": case "G": openGitHub(); break;
+		case "/": e.preventDefault(); openFinder(); break;
 		case "a": case "A": act({ action: "pick" }); break;
 		case "b": case "B": scan(""); break;
 		case ",": togglePanel("settings"); break;
